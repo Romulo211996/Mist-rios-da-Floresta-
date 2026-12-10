@@ -179,6 +179,7 @@ queryState.OnServerInvoke = function(player)
         Coins = coins and coins.Value or 0,
         Diamonds = diamonds and diamonds.Value or 0,
         Food = food and food.Value or 0,
+        Bandages = player:GetAttribute("MDF_Bandagens") or 0,
         Capacity = classData and classData.BackpackCapacity or 12,
         Owned = owned,
     }
