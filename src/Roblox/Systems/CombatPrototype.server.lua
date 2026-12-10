@@ -78,7 +78,10 @@ local function createCreature(name, position, maxHealth, reward)
                 if claimed then return end
                 local stats = otherPlayer:FindFirstChild("leaderstats")
                 local food = stats and stats:FindFirstChild("Alimentos")
-                if not food or food.Value >= 24 then return end
+                local classId = otherPlayer:GetAttribute("ClasseAtual") or "Explorador"
+                local classData = ClassCatalog.Get(classId)
+                local capacity = classData and classData.BackpackCapacity or 12
+                if not food or food.Value >= capacity then return end
                 claimed = true
                 food.Value += 1
                 drop:Destroy()
