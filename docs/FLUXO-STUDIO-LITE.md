@@ -44,8 +44,11 @@ Essas verificações serão feitas antes de escolher uma técnica que dependa de
 - src/Roblox/Systems/WeaponDropService.server.lua — Script em ServerScriptService.
 - src/Roblox/Systems/DragonEncounter.server.lua — Script em ServerScriptService.
 - src/Roblox/Systems/Matchmaking.server.lua — Script em ServerScriptService; usa MemoryStoreService e TeleportService para códigos e servidores reservados. Não instalar/testar sem confirmar suporte a esses serviços.
+- src/Roblox/Systems/BandageRescue.server.lua — Script em ServerScriptService; cria coleta de bandagens e prompt de resgate nos servidores reservados.
 
-Antes de colar os scripts, confirme se a versão atual do Studio Lite permite criar ModuleScripts, Scripts e pastas nos serviços indicados. Se não permitir, não force uma instalação incompleta: primeiro vamos adaptar o fluxo às ferramentas disponíveis.
+Ordem de instalação prevista quando os recursos forem confirmados: (1) ModuleScripts ClassCatalog e CreatureCatalog em ServerScriptService/Modules; (2) PlayerProgression; (3) WeaponDropService; (4) DragonEncounter; (5) Matchmaking; (6) BandageRescue; (7) CombatPrototype; (8) MDFMobileUI como LocalScript em StarterPlayer/StarterPlayerScripts. O serviço de bandagens cria o RemoteFunction usado pela interface.
+
+Antes de colar os scripts, confirme se a versão atual do Studio Lite permite criar ModuleScripts, Scripts, LocalScripts e pastas nos serviços indicados. Confirme também suporte a MemoryStoreService, ReserveServerAsync e TeleportAsync. Se não permitir, não force uma instalação incompleta: primeiro vamos adaptar o fluxo às ferramentas disponíveis.
 
 ## Regras e plano das próximas etapas
 
@@ -56,4 +59,4 @@ A primeira versão do serviço de salas foi preparada em `Matchmaking.server.lua
 
 Antes de instalar, ainda é necessário confirmar no Studio Lite se é possível criar Scripts em ServerScriptService e se a experiência permite MemoryStoreService, ReserveServerAsync e TeleportAsync. Configure também `Max Players = 12` nas configurações do Place. A capacidade não é definida apenas pela constante do script.
 
-Limitações que continuam abertas: a interface visual do lobby ainda não foi criada; classes/moedas ainda não são persistidas nem transferidas entre servidores; a tela de seleção para quem entra depois ainda não existe; a integração de bandagens, estado caído e Developer Product ainda está pendente. O serviço é código preparado, não validado em execução.
+Limitações que continuam abertas: a interface visual do lobby e os botões de criar/iniciar/entrar por código ainda não foram criados; classes/moedas ainda não são persistidas nem transferidas entre servidores; a tela de seleção para quem entra depois ainda não existe. O protótipo de bandagens foi adicionado (cura, coleta, prompt de resgate sem prazo e marcador de derrota coletiva), mas ainda não foi testado e a detecção de queda precisa ser substituída por dano centralizado antes de produção. A tela de derrota e o Developer Product continuam pendentes. Os serviços são código preparado, não validados em execução.
