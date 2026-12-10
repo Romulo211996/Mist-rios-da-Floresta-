@@ -63,3 +63,22 @@ Depois de validar a região inicial:
 - Criar o primeiro encontro com um dragão jovem.
 - Registrar a criatura no diário do jogador.
 - Expandir os sistemas de classes e fome em módulos separados, com testes próprios.
+
+
+## Progresso de desenvolvimento
+
+- [x] Estrutura inicial da clareira de teste.
+- [x] Catálogo inicial de classes e atributos das armas.
+- [x] Base de moedas, diamantes, compra e equipamento de classes (dados temporários).
+- [x] Base de fome, coleta e consumo de alimentos.
+- [x] Capacidade de alimentos carregados varia conforme a classe.
+- [x] Serviço de soltar e recolher armas de classe.
+- [x] Primeiros encontros de teste com dragão jovem e adulto.
+- [ ] Interface de loja, fome, inventário e seleção de classe.
+- [ ] Combate funcional e criaturas com vida/recompensas.
+- [ ] Carne cozida pela Espada de Fogo ao derrotar criaturas.
+- [ ] Crescimento dos dragões jovens e sistema de companheiros.
+- [ ] Persistência segura dos dados.
+- [ ] Testes reais no Studio Lite com dois jogadores.
+
+A marcação indica código preparado no repositório, não que os sistemas já tenham sido executados e aprovados dentro do Roblox.
