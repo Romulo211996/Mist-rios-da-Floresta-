@@ -183,6 +183,14 @@ joinByCode.OnServerInvoke = function(player, rawCode)
     return true, "Solicitação de entrada enviada."
 end
 
+Players.PlayerRemoving:Connect(function(player)
+    if room.HostUserId == player.UserId and not room.Started then
+        local remaining = Players:GetPlayers()
+        room.HostUserId = remaining[1] and remaining[1].UserId or nil
+        if not room.HostUserId then room.Code = nil end
+    end
+end)
+
 Players.PlayerAdded:Connect(function(player)
     local joinData
     pcall(function() joinData = player:GetJoinData() end)
