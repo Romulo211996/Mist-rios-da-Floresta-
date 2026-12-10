@@ -313,6 +313,9 @@ end
 
 Players.PlayerAdded:Connect(function(player)
     local transfer, joinedMatch = readMatchTransfer(player)
+    if joinedMatch and not transfer then
+        transfer = {Coins = 0, Diamonds = 0, Food = 0}
+    end
     local ownedClasses = cleanOwnedClasses(transfer and transfer.OwnedClasses)
     local selectedClass = transfer and transfer.ClassId
     if not ownedClasses[selectedClass] then selectedClass = ClassCatalog.StarterClass end
