@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MemoryStoreService = game:GetService("MemoryStoreService")
 local TeleportService = game:GetService("TeleportService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local MAX_PARTY_SIZE = 12
 local CODE_LENGTH = 6
@@ -102,6 +103,21 @@ startMatch.OnServerInvoke = function(player)
         return false, "Quantidade de jogadores inválida."
     end
 
+    local dataProvider = ServerStorage:WaitForChild("MDF_GetMatchPlayerData", 15)
+    if not dataProvider or not dataProvider:IsA("BindableFunction") then
+        return false, "O sistema de progressão ainda não está pronto."
+    end
+    local playersSnapshot = {}
+    for _, participant in ipairs(participants) do
+        local snapshotOk, snapshot = pcall(function()
+            return dataProvider:Invoke(participant)
+        end)
+        if not snapshotOk or typeof(snapshot) ~= "table" then
+            return false, "Não foi possível preparar os dados de todos os jogadores."
+        end
+        playersSnapshot[tostring(participant.UserId)] = snapshot
+    end
+
     room.Starting = true
     local reserveOk, accessCode = pcall(function()
         return TeleportService:ReserveServerAsync(game.PlaceId)
@@ -131,6 +147,7 @@ startMatch.OnServerInvoke = function(player)
         MDFMatchCode = room.Code,
         MDFMatchStarted = true,
         MDFHostUserId = room.HostUserId,
+        MDF_Players = playersSnapshot,
     })
 
     local teleportOk, teleportError = pcall(function()
