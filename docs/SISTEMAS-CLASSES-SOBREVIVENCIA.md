@@ -69,3 +69,11 @@ O jogo podera ter segredos e interacoes inesperadas intencionais que deem pequen
 5. Executar primeiro em ambiente de teste privado.
 
 A interface ainda precisa chamar as funções remotas ComprarClasse, EquiparClasse e ConsumirAlimento. Para soltar uma arma, um LocalScript da interface deve chamar MDF_Remotes.SoltarArma:FireServer(ferramentaSelecionada). Não aceite valores de moeda ou dano enviados pelo cliente: a validação deve permanecer no servidor.
+
+
+## Recompensas e capacidade no prototipo
+
+- O saldo inicial de teste foi definido em 2.000 moedas e 10 diamantes para permitir experimentar a loja; esses valores nao sao definitivos.
+- Coletar um alimento concede 5 moedas no prototipo.
+- O limite de alimentos carregados respeita a capacidade da classe: o Soldado Infernal tem capacidade maior.
+- Um BindableEvent interno do servidor permite que futuros sistemas concedam moedas e diamantes por atividades validadas.
