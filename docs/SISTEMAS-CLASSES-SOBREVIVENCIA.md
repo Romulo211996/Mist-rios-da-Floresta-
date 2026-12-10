@@ -7,7 +7,7 @@ Criar uma base testavel para economia, classes, fome, coleta de alimentos e iden
 - Moedas e diamantes devem ser conquistados jogando.
 - A loja mostrara custo, descricao e vantagens antes da compra.
 - Explorador e a classe inicial.
-- O saldo inicial de moedas do script e temporario para testes.
+- O saldo inicial de teste e 2.000 moedas e 10 diamantes; nao e o saldo definitivo.
 - A progressao basica nao dependera de Robux.
 - A economia definitiva sera balanceada depois dos testes.
 
@@ -34,7 +34,7 @@ Custos e atributos estao em src/Roblox/Modules/ClassCatalog.lua e sao provisorio
 ## Fome e alimentacao
 - A fome comeca cheia e diminui lentamente.
 - Alimentos aparecem como itens coletaveis no cenario.
-- A coleta adiciona alimentos ao inventario.
+- A coleta adiciona alimentos ao inventario e concede 5 moedas no prototipo.\n- O limite de alimentos carregados respeita a capacidade definida para a classe; a mochila do Soldado Infernal comporta mais.
 - Consumir um alimento recupera parte da barra de fome.
 - Fome muito baixa causa apenas penalidade moderada de movimento nesta proposta.
 - Nao havera morte automatica, perda de progresso ou destruicao de itens por fome.
@@ -46,7 +46,7 @@ A espada de fogo e a origem da vantagem culinaria: quando o jogador derrota uma 
 O jogo podera ter segredos e interacoes inesperadas intencionais que deem pequenas vantagens, como atalhos, descobertas de recursos ou interacoes curiosas com objetos. Devem ser divertidas, nao destrutivas e nao permitir duplicacao abusiva, travamento de outros jogadores ou quebra da economia.
 
 ## Limites tecnicos
-- O script mantem dados apenas durante a sessao; ainda nao usa DataStore.
+- O script mantem dados apenas durante a sessao; ainda nao usa DataStore.\n- Um evento interno do servidor foi preparado para recompensas futuras de atividades validadas.
 - Loja e inventario precisam de interface.
 - O codigo cria atributos e ferramentas de teste, mas ainda nao implementa combate completo.
 - A carne cozida sera conectada ao sistema de criaturas e recompensas quando ele existir.
