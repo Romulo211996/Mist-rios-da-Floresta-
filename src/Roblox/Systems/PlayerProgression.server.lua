@@ -135,9 +135,6 @@ local function applyClass(player, classId)
 end
 
 purchaseClass.OnServerInvoke = function(player, classId)
-    if player:GetAttribute("MDF_InMatch") == true then
-        return false, "Classes só podem ser compradas no lobby."
-    end
     if typeof(classId) ~= "string" then return false, "Pedido invalido." end
     local data = ClassCatalog.Get(classId)
     local state = playerState[player]
@@ -161,19 +158,7 @@ equipClass.OnServerInvoke = function(player, classId)
     if not state or not state.OwnedClasses[classId] then
         return false, "Voce ainda nao desbloqueou essa classe."
     end
-    local inMatch = player:GetAttribute("MDF_InMatch") == true
-    local lateJoin = player:GetAttribute("MDF_LateJoin") == true
-    if inMatch and not lateJoin then
-        return false, "A classe só pode ser trocada no lobby."
-    end
-    local ok, message = applyClass(player, classId)
-    if ok and lateJoin then
-        local character = player.Character
-        local root = character and character:FindFirstChild("HumanoidRootPart")
-        if root then root.Anchored = false end
-        player:SetAttribute("MDF_LateJoin", false)
-    end
-    return ok, message
+    return applyClass(player, classId)
 end
 
 
@@ -261,28 +246,12 @@ local function onCharacterAdded(player, character)
     local humanoid = character:WaitForChild("Humanoid", 10)
     if humanoid then
         setHunger(player, player:GetAttribute("Fome") or HUNGER_MAX)
-        if player:GetAttribute("MDF_LateJoin") == true then
-            local root = character:WaitForChild("HumanoidRootPart", 10)
-            if root then root.Anchored = true end
-            humanoid.WalkSpeed = 0
-            humanoid.JumpPower = 0
-            return
-        end
         task.wait(0.5)
         createClassWeapon(player, player:GetAttribute("ClasseAtual") or ClassCatalog.StarterClass)
     end
 end
 
 Players.PlayerAdded:Connect(function(player)
-    local joinData
-    pcall(function() joinData = player:GetJoinData() end)
-    local teleportData = joinData and joinData.TeleportData
-    local joinedMatch = typeof(teleportData) == "table" and teleportData.MDFMatchStarted == true
-    player:SetAttribute("MDF_InMatch", joinedMatch == true)
-    player:SetAttribute("MDF_LateJoin", joinedMatch and teleportData.MDFLateJoin == true or false)
-    if joinedMatch then
-        player:SetAttribute("MDF_MatchCode", tostring(teleportData.MDFMatchCode or ""))
-    end
     createStats(player)
     playerState[player] = {OwnedClasses = {[ClassCatalog.StarterClass] = true}}
     player:SetAttribute("ClasseAtual", ClassCatalog.StarterClass)
