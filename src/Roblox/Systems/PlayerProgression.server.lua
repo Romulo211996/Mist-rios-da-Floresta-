@@ -30,6 +30,11 @@ local equipClass = remoteFunction("EquiparClasse")
 local consumeFood = remoteFunction("ConsumirAlimento")
 local playerState = {}
 
+local function stat(player, name)
+    local leaderstats = player:FindFirstChild("leaderstats")
+    return leaderstats and leaderstats:FindFirstChild(name)
+end
+
 -- Outros scripts do servidor podem conceder recompensas por atividades validadas.
 -- Clientes nao recebem acesso direto a este BindableEvent.
 local awardEvent = ServerStorage:FindFirstChild("MDF_AwardCurrency")
@@ -50,11 +55,6 @@ awardEvent.Event:Connect(function(player, coinAmount, diamondAmount)
         diamonds.Value += math.clamp(math.floor(diamondAmount), 0, 1000)
     end
 end)
-
-local function stat(player, name)
-    local leaderstats = player:FindFirstChild("leaderstats")
-    return leaderstats and leaderstats:FindFirstChild(name)
-end
 
 local function setHunger(player, value)
     local hunger = math.clamp(value, 0, HUNGER_MAX)
