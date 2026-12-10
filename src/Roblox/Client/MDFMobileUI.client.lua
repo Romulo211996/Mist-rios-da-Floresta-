@@ -21,6 +21,11 @@ local classNames = {
     Infernal = "Soldado Infernal",
     Vampire = "Vampiro",
 }
+local classCosts = {
+    Explorador = "Gratuita", Alien = "1.200 moedas + 5 diamantes",
+    Cyborg = "1.800 moedas + 8 diamantes", Infernal = "1.500 moedas + 6 diamantes",
+    Vampire = "1.400 moedas + 6 diamantes",
+}
 local classDescriptions = {
     Explorador = "Equilibrado para comecar.",
     Alien = "Disparos rapidos e energia infinita.",
@@ -152,7 +157,7 @@ local function refresh()
         data.Food or 0, data.Capacity or 0)
     for classId, button in pairs(buttons) do
         local owned = data.Owned and data.Owned[classId]
-        button.Text = classNames[classId] .. (owned and "  [EQUIPAR]" or "\n" .. classDescriptions[classId])
+        button.Text = classNames[classId] .. (owned and "  [EQUIPAR]" or "\n" .. classCosts[classId])
     end
 end
 
