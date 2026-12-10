@@ -22,6 +22,24 @@ Elementos planejados:
 5. Recebe uma mensagem ou registro de descoberta.
 6. Pode continuar explorando sem ficar preso em uma sequência obrigatória.
 
+## Sistemas planejados após validar a exploração
+
+### Moedas, diamantes e classes
+- Definir atividades que concedem moedas comuns.
+- Reservar diamantes para objetivos e descobertas especiais, sem exigir pagamento.
+- Criar uma tela que mostre classes, especialidades, vantagens e custo.
+- Permitir desbloqueio com a moeda correspondente.
+- Testar se as classes são equilibradas e se nenhuma é necessária para concluir o jogo.
+- Definir mais tarde se o jogador poderá trocar de classe e em quais condições.
+
+### Fome e alimentos
+- Criar um indicador de fome simples.
+- Fazer a fome diminuir em ritmo lento e previsível.
+- Adicionar alguns alimentos coletáveis na região.
+- Permitir guardar e consumir alimentos pelo inventário.
+- Testar consequências leves, como redução de energia para correr quando a fome estiver muito baixa.
+- Evitar punições severas, perda de itens ou perda de progresso por fome.
+
 ## Requisitos para celular
 
 - Evitar excesso de peças pequenas e efeitos simultâneos.
@@ -44,4 +62,4 @@ Depois de validar a região inicial:
 - Adicionar um segundo caminho opcional.
 - Criar o primeiro encontro com um dragão jovem.
 - Registrar a criatura no diário do jogador.
-- Só então expandir a região ou adicionar novas espécies.
+- Expandir os sistemas de classes e fome em módulos separados, com testes próprios.
