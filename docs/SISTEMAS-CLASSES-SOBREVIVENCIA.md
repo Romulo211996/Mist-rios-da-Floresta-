@@ -52,3 +52,20 @@ O jogo podera ter segredos e interacoes inesperadas intencionais que deem pequen
 - A carne cozida sera conectada ao sistema de criaturas e recompensas quando ele existir.
 - Soltura e recolha de armas precisam ser implementadas e testadas com dois jogadores.
 - Dano, cadencia, alcance, custos e ritmo da fome serao ajustados apos testes reais.
+
+
+## Arquivos desta etapa
+
+- src/Roblox/Modules/ClassCatalog.lua: catálogo de classes, custos e atributos iniciais das armas.
+- src/Roblox/Systems/PlayerProgression.server.lua: saldo de teste, compra/equipamento de classes, fome, coleta e consumo de alimentos.
+- src/Roblox/Systems/WeaponDropService.server.lua: soltar e recolher a mesma ferramenta no mundo, sem criar cópia.
+
+### Instalação do protótipo no Roblox
+
+1. Em ServerScriptService, criar uma pasta chamada Modules.
+2. Criar um ModuleScript chamado ClassCatalog dentro de Modules e copiar o conteúdo do arquivo correspondente.
+3. Criar um Script chamado PlayerProgression e copiar o conteúdo do arquivo correspondente.
+4. Criar outro Script chamado WeaponDropService e copiar o conteúdo do arquivo correspondente.
+5. Executar primeiro em ambiente de teste privado.
+
+A interface ainda precisa chamar as funções remotas ComprarClasse, EquiparClasse e ConsumirAlimento. Para soltar uma arma, um LocalScript da interface deve chamar MDF_Remotes.SoltarArma:FireServer(ferramentaSelecionada). Não aceite valores de moeda ou dano enviados pelo cliente: a validação deve permanecer no servidor.
