@@ -43,6 +43,7 @@ Essas verificações serão feitas antes de escolher uma técnica que dependa de
 - src/Roblox/Systems/PlayerProgression.server.lua — Script em ServerScriptService.
 - src/Roblox/Systems/WeaponDropService.server.lua — Script em ServerScriptService.
 - src/Roblox/Systems/DragonEncounter.server.lua — Script em ServerScriptService.
+- src/Roblox/Systems/Matchmaking.server.lua — Script em ServerScriptService; usa MemoryStoreService e TeleportService para códigos e servidores reservados. Não instalar/testar sem confirmar suporte a esses serviços.
 
 Antes de colar os scripts, confirme se a versão atual do Studio Lite permite criar ModuleScripts, Scripts e pastas nos serviços indicados. Se não permitir, não force uma instalação incompleta: primeiro vamos adaptar o fluxo às ferramentas disponíveis.
 
@@ -51,4 +52,8 @@ Antes de colar os scripts, confirme se a versão atual do Studio Lite permite cr
 - `docs/REGRAS-OFICIAIS-DE-PARTIDA-E-RESGATE.md` — regras aprovadas para lobby, 12 jogadores, códigos de entrada tardia, armas temporárias, Vampiro, bandagens e derrota coletiva.
 - `docs/PLANO-TECNICO-IMPLEMENTACAO.md` — auditoria estática do protótipo atual, ordem de implementação e critérios de teste.
 
-A próxima implementação deve começar pela base de estado de partida e pelo lobby. Não instalar os sistemas antigos como se já fossem o fluxo final: a progressão atual ainda equipa classes diretamente no personagem e precisa ser adaptada para seleção no lobby.
+A primeira versão do serviço de salas foi preparada em `Matchmaking.server.lua`. Ela gera um código de seis caracteres, registra temporariamente o código no MemoryStore e encaminha o grupo para um servidor reservado; quem digitar o código depois solicita entrada no mesmo servidor. O identificador secreto do servidor fica apenas no servidor.
+
+Antes de instalar, ainda é necessário confirmar no Studio Lite se é possível criar Scripts em ServerScriptService e se a experiência permite MemoryStoreService, ReserveServerAsync e TeleportAsync. Configure também `Max Players = 12` nas configurações do Place. A capacidade não é definida apenas pela constante do script.
+
+Limitações que continuam abertas: a interface visual do lobby ainda não foi criada; classes/moedas ainda não são persistidas nem transferidas entre servidores; a tela de seleção para quem entra depois ainda não existe; a integração de bandagens, estado caído e Developer Product ainda está pendente. O serviço é código preparado, não validado em execução.
