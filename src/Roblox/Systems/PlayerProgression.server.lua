@@ -7,6 +7,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+local ServerStorage = game:GetService("ServerStorage")
 local ClassCatalog = require(script.Parent:WaitForChild("Modules"):WaitForChild("ClassCatalog"))
 
 local REMOTES_NAME = "MDF_Remotes"
@@ -29,6 +30,27 @@ local equipClass = remoteFunction("EquiparClasse")
 local consumeFood = remoteFunction("ConsumirAlimento")
 local playerState = {}
 
+-- Outros scripts do servidor podem conceder recompensas por atividades validadas.
+-- Clientes nao recebem acesso direto a este BindableEvent.
+local awardEvent = ServerStorage:FindFirstChild("MDF_AwardCurrency")
+if not awardEvent then
+    awardEvent = Instance.new("BindableEvent")
+    awardEvent.Name = "MDF_AwardCurrency"
+    awardEvent.Parent = ServerStorage
+end
+
+awardEvent.Event:Connect(function(player, coinAmount, diamondAmount)
+    if not player or not player:IsA("Player") or not playerState[player] then return end
+    local coins, diamonds = stat(player, "Moedas"), stat(player, "Diamantes")
+    if not coins or not diamonds then return end
+    if typeof(coinAmount) == "number" then
+        coins.Value += math.clamp(math.floor(coinAmount), 0, 10000)
+    end
+    if typeof(diamondAmount) == "number" then
+        diamonds.Value += math.clamp(math.floor(diamondAmount), 0, 1000)
+    end
+end)
+
 local function stat(player, name)
     local leaderstats = player:FindFirstChild("leaderstats")
     return leaderstats and leaderstats:FindFirstChild(name)
@@ -50,7 +72,7 @@ local function createStats(player)
     local leaderstats = Instance.new("Folder")
     leaderstats.Name = "leaderstats"
     leaderstats.Parent = player
-    for _, entry in ipairs({{"Moedas", 500}, {"Diamantes", 0}, {"Alimentos", 0}}) do
+    for _, entry in ipairs({{"Moedas", 2000}, {"Diamantes", 10}, {"Alimentos", 0}}) do
         local value = Instance.new("IntValue")
         value.Name = entry[1]
         value.Value = entry[2]
@@ -173,8 +195,13 @@ local function makeFoodPickup(parent, name, position)
         if collected then return end
         local food = stat(player, "Alimentos")
         if not food then return end
+        local classData = ClassCatalog.Get(player:GetAttribute("ClasseAtual") or ClassCatalog.StarterClass)
+        local capacity = classData and classData.BackpackCapacity or 12
+        if food.Value >= capacity then return end
         collected = true
         food.Value += 1
+        local coins = stat(player, "Moedas")
+        if coins then coins.Value += 5 end
         part:Destroy()
     end)
 end
