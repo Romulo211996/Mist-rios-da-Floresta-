@@ -74,8 +74,8 @@ Depois de validar a região inicial:
 - [x] Capacidade de alimentos carregados varia conforme a classe.
 - [x] Serviço de soltar e recolher armas de classe.
 - [x] Primeiros encontros de teste com dragão jovem e adulto.
-- [ ] Interface de loja, fome, inventário e seleção de classe.
-- [ ] Combate funcional e criaturas com vida/recompensas.
+- [x] Primeira interface móvel de loja, fome, inventário e seleção de classe (protótipo).
+- [x] Combate básico de teste com criaturas, recompensas e carne (protótipo).
 - [ ] Carne cozida pela Espada de Fogo ao derrotar criaturas.
 - [ ] Crescimento dos dragões jovens e sistema de companheiros.
 - [ ] Persistência segura dos dados.
