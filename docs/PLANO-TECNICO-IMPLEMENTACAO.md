@@ -23,9 +23,9 @@ Os scripts existentes na branch `desenvolvimento` foram lidos para planejar a in
 - A posse de classes e moedas ainda é somente em memória no protótipo antigo. Como o teleporte muda de servidor, a transferência/persistência segura desses dados precisa ser implementada antes de bloquear a troca de classe no jogo ou considerar o fluxo pronto.
 - A entrada tardia ainda não possui tela de seleção de classe antes de liberar o jogador no mapa.
 - O combate atual não possui estado de jogador caído e a morte normal do Humanoid ainda não foi substituída por um sistema de resgate.
-- O inventário atual tem um contador genérico de alimentos; não há bandagens.
+- Foi adicionado `BandageRescue.server.lua` com coleta de bandagens em pontos de teste, cura própria, prompt para reviver companheiro sem prazo e marcador de derrota coletiva. É protótipo estático; a detecção de vida baixa precisa de testes e centralização de dano antes de produção.
 - As armas são geradas como armas da classe, mas ainda não há catálogo de armas temporárias encontradas no mapa nem limpeza vinculada ao fim da partida.
-- Não existe sistema de derrota coletiva/continuação.
+- O sistema de bandagens marca derrota coletiva, mas ainda não existe tela de derrota, encerramento/retorno ao lobby nem Developer Product de continuação.
 - Não existe Developer Product configurado; a integração de Robux depende de um ProductId real criado no painel e de ProcessReceipt no servidor.
 - O catálogo atual dá bônus de velocidade ao Vampiro, mas não implementa explicitamente a regra de velocidade igual durante dia e noite nem o segredo que neutraliza somente o dano solar.
 
@@ -47,13 +47,11 @@ Os scripts existentes na branch `desenvolvimento` foram lidos para planejar a in
 7. Testar limite, código inválido, sala cheia, partida encerrada e desconexões.
 
 ### Etapa 3 — Bandagens e estado caído
-1. Criar inventário de bandagens validado no servidor.
-2. Gerar pontos de coleta de bandagens no mapa.
-3. Implementar cura própria com consumo de item e cooldown.
-4. Substituir a eliminação individual imediata por estado caído sem temporizador.
-5. Permitir que um companheiro use uma bandagem para reviver o jogador caído.
-6. Restaurar vida parcial e impedir consumo duplicado ou resgate simultâneo.
-7. Testar desconexão, reset de personagem, jogador caído e último jogador ativo.
+1. Protótipo criado em `src/Roblox/Systems/BandageRescue.server.lua`: cinco pontos fixos de coleta, limite de cinco bandagens, cura própria de 25 pontos e reviver outro jogador com 35% da vida.
+2. O prompt de resgate não tem temporizador de expiração; a bandagem é consumida no servidor.
+3. A detecção de jogador caído usa HealthChanged como protótipo. Antes de produção, substituir por dano centralizado para impedir que Humanoid.Died/respawn automático concorram com o estado caído.
+4. O serviço marca derrota coletiva quando todos os participantes observados estão caídos, mas ainda não encerra a partida nem exibe tela de compra.
+5. Testar com dois ou mais jogadores: dano fatal, resgate, bandagem insuficiente, duas tentativas simultâneas, saída de jogador e ausência de cronômetro.
 
 ### Etapa 4 — Derrota coletiva e continuação
 1. Detectar quando todos os participantes da partida estão caídos.
