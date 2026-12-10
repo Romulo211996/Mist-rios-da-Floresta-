@@ -23,10 +23,35 @@ O tom deve transmitir curiosidade, aventura e encantamento. As referências são
 - Dragões adultos não são simplesmente coletados: o jogador precisa conquistar sua confiança.
 - A confiança deve ser construída por interações e ações coerentes com cada criatura.
 
+### Classes e progressão
+- O jogador poderá desbloquear classes usando moedas e diamantes obtidos durante a aventura.
+- Cada classe terá identidade, especialidade e vantagens próprias.
+- As classes devem incentivar estilos diferentes de exploração, sem tornar uma delas obrigatória.
+- As recompensas devem vir de atividades do jogo, descobertas, desafios e objetivos.
+- A progressão básica não deve depender de Robux nem de compras com dinheiro real.
+
+Classes candidatas para avaliação:
+- Explorador: foco em descoberta de lugares e segredos.
+- Sobrevivente: vantagens ligadas à exploração e gestão de necessidades.
+- Domador: foco em interações e vínculos com criaturas.
+- Guardião: foco em proteção e resistência.
+- Caçador de relíquias: foco em localizar tesouros e objetos raros.
+
+A lista, habilidades e custos ainda serão balanceados antes da implementação definitiva.
+
+### Fome e alimentação
+- O personagem terá um indicador de fome que diminui gradualmente durante a aventura.
+- O jogador poderá encontrar e coletar alimentos no ambiente.
+- Alimentos poderão ser guardados no inventário e consumidos quando necessário.
+- Futuramente, poderemos permitir preparar refeições com ingredientes coletados.
+- A fome deve ter efeitos graduais e compreensíveis, sem interromper a diversão ou punir excessivamente o jogador.
+- Uma consequência possível é reduzir temporariamente a energia disponível para correr ou realizar certas atividades.
+- Não haverá perda automática de progresso ou morte súbita por deixar de comer.
+
 ### Progredir
 - Registrar descobertas em uma coleção ou diário.
 - Desbloquear novas oportunidades de exploração.
-- Manter a progressão compreensível e recompensadora, sem depender de compras.
+- Manter a progressão compreensível e recompensadora.
 
 ## Diretrizes para dragões
 
@@ -44,6 +69,8 @@ A primeira versão deve ser pequena e testável:
 3. Trilhas e alguns pontos de interesse.
 4. Um primeiro encontro com criatura fictícia de teste.
 5. Uma interação simples que demonstre a ideia de descoberta.
+
+Os sistemas de classes e fome entram no planejamento geral, mas serão implementados em etapas depois que o ciclo básico de exploração estiver estável.
 
 ## Fora do escopo inicial
 
