@@ -19,9 +19,9 @@ Os scripts existentes na branch `desenvolvimento` foram lidos para planejar a in
 - A progressão atual equipa uma classe no personagem e não separa claramente lobby e partida.
 - Foi adicionado um primeiro serviço de salas em `src/Roblox/Systems/Matchmaking.server.lua`: anfitrião, código de seis caracteres, servidor reservado, registro temporário no MemoryStore e tentativa de entrada tardia pelo mesmo código. É um protótipo estático ainda não executado no Roblox.
 - O serviço depende de configurar `Max Players = 12` no Place. A capacidade real do servidor reservado deve ser validada em teste; o script não consegue alterar sozinho essa configuração.
-- A seleção visual de classes no lobby ainda não foi implementada. A interface móvel atual ainda mostra a loja durante a partida.
-- A posse de classes e moedas ainda é somente em memória no protótipo antigo. Como o teleporte muda de servidor, a transferência/persistência segura desses dados precisa ser implementada antes de bloquear a troca de classe no jogo ou considerar o fluxo pronto.
-- A entrada tardia ainda não possui tela de seleção de classe antes de liberar o jogador no mapa.
+- Foi criada `src/Roblox/Client/MDFLobbyUI.client.lua` com seleção/compra de classes, criação de sala, início da partida e entrada por código. A interface de sobrevivência fica separada e só aparece no servidor reservado. A UI ainda precisa de validação visual em telefone e de uma lista de participantes/estado de pronto.
+- O Matchmaking agora coleta no servidor o pacote de cada participante (classe atual, classes desbloqueadas e carteira) por um BindableFunction e o envia no TeleportData; PlayerProgression restaura esse pacote no servidor reservado. Isso cobre o teleporte inicial da mesma sessão, mas não é persistência permanente. DataStore e recuperação de perfil em reconexões ainda faltam.
+- A entrada tardia por código ainda começa com classe Explorador e carteira zerada; falta recuperar perfil persistente e oferecer seleção de classe antes de liberar o jogador no mapa.
 - O combate atual não possui estado de jogador caído e a morte normal do Humanoid ainda não foi substituída por um sistema de resgate.
 - Foi adicionado `BandageRescue.server.lua` com coleta de bandagens em pontos de teste, cura própria, prompt para reviver companheiro sem prazo e marcador de derrota coletiva. É protótipo estático; a detecção de vida baixa precisa de testes e centralização de dano antes de produção.
 - As armas são geradas como armas da classe, mas ainda não há catálogo de armas temporárias encontradas no mapa nem limpeza vinculada ao fim da partida.
@@ -38,12 +38,12 @@ Os scripts existentes na branch `desenvolvimento` foram lidos para planejar a in
 4. Criar testes de transição: lobby → preparação → partida → derrota/encerramento.
 
 ### Etapa 2 — Lobby e salas
-1. Criar seleção de classe no lobby, não na interface de exploração.
+1. Criada a primeira tela de seleção/compra de classe em `MDFLobbyUI.client.lua`; validar aparência e interação no Studio Lite.
 2. Criar interface de anfitrião e participantes, com pronto/não pronto.
-3. Integrar a interface aos remotes `MDF_CriarSala`, `MDF_IniciarPartida`, `MDF_EntrarPorCodigo` e `MDF_ConsultarSala` já preparados.
-4. Persistir/transferir classes desbloqueadas e moedas de forma segura entre servidores.
+3. Integrada a primeira versão da interface aos remotes `MDF_CriarSala`, `MDF_IniciarPartida`, `MDF_EntrarPorCodigo` e `MDF_ConsultarSala` já preparados.
+4. Implementada transferência inicial validada no servidor de classe, classes desbloqueadas e carteira via TeleportData; implementar DataStore para persistência entre sessões e entrada tardia.
 5. Validar código, servidor reservado, capacidade configurada em 12 e entrada tardia.
-6. Ao entrar tarde, apresentar seleção de classe antes de liberar o personagem no mapa.
+6. Ao entrar tarde, recuperar perfil persistente e apresentar seleção de classe antes de liberar o personagem no mapa.
 7. Testar limite, código inválido, sala cheia, partida encerrada e desconexões.
 
 ### Etapa 3 — Bandagens e estado caído
