@@ -12,6 +12,7 @@ local eatRemote = remotes:WaitForChild("ConsumirAlimento")
 local stateRemote = remotes:WaitForChild("ConsultarEstado")
 local dropRemote = remotes:WaitForChild("SoltarArma")
 local attackRemote = remotes:WaitForChild("AtacarCriatura")
+local bandageRemote = remotes:WaitForChild("MDF_UsarBandagem")
 
 local classOrder = {"Explorador", "Alien", "Cyborg", "Infernal", "Vampire"}
 local classNames = {
@@ -42,7 +43,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
 panel.Name = "Painel"
-panel.Size = UDim2.new(0, 270, 0, 300)
+panel.Size = UDim2.new(0, 270, 0, 310)
 panel.Position = UDim2.new(0, 12, 0.5, -150)
 panel.BackgroundColor3 = Color3.fromRGB(28, 39, 31)
 panel.BackgroundTransparency = 0.08
@@ -139,15 +140,10 @@ local attackButton = makeButton("Atacar", 183, 229, 78, function()
     end
 end)
 
-local footer = Instance.new("TextLabel")
-footer.Size = UDim2.new(1, -18, 0, 25)
-footer.Position = UDim2.fromOffset(9, 267)
-footer.BackgroundTransparency = 1
-footer.Text = "Explore, colete alimentos e descubra."
-footer.TextColor3 = Color3.fromRGB(198, 207, 183)
-footer.TextSize = 10
-footer.Font = Enum.Font.Gotham
-footer.Parent = panel
+local bandageButton = makeButton("Usar bandagem", 9, 267, 252, function()
+    local ok, message = bandageRemote:InvokeServer()
+    status.Text = tostring(message)
+end)
 
 local function refresh()
     local ok, data = pcall(function() return stateRemote:InvokeServer() end)
