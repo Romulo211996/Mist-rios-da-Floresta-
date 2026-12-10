@@ -219,7 +219,7 @@ if IS_RESERVED_MATCH then
         downed[player] = nil
         healCooldown[player] = nil
         removeRevivePrompt(player)
-        checkTeamWipe()
+        task.defer(checkTeamWipe)
     end)
 
     for _, player in ipairs(Players:GetPlayers()) do
