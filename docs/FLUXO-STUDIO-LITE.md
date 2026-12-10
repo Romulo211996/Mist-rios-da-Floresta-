@@ -34,3 +34,14 @@ Não presumir que o Studio Lite consiga clonar um repositório, importar uma pas
 - Quais tipos de objetos e propriedades podem ser editados?
 
 Essas verificações serão feitas antes de escolher uma técnica que dependa delas.
+
+
+## Scripts e módulos preparados
+
+- src/Roblox/Modules/ClassCatalog.lua — ModuleScript em ServerScriptService/Modules.
+- src/Roblox/Modules/CreatureCatalog.lua — ModuleScript em ServerScriptService/Modules.
+- src/Roblox/Systems/PlayerProgression.server.lua — Script em ServerScriptService.
+- src/Roblox/Systems/WeaponDropService.server.lua — Script em ServerScriptService.
+- src/Roblox/Systems/DragonEncounter.server.lua — Script em ServerScriptService.
+
+Antes de colar os scripts, confirme se a versão atual do Studio Lite permite criar ModuleScripts, Scripts e pastas nos serviços indicados. Se não permitir, não force uma instalação incompleta: primeiro vamos adaptar o fluxo às ferramentas disponíveis.
