@@ -47,8 +47,8 @@ gui.Parent = player:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
 panel.Name = "PainelLobby"
-panel.Size = UDim2.new(0.92, 0, 0.88, 0)
-panel.Position = UDim2.new(0.04, 0, 0.06, 0)
+panel.Size = UDim2.new(0.94, 0, 0.96, 0)
+panel.Position = UDim2.new(0.03, 0, 0.02, 0)
 panel.BackgroundColor3 = Color3.fromRGB(24, 35, 28)
 panel.BorderSizePixel = 0
 panel.Parent = gui
@@ -98,7 +98,7 @@ classHeading.Parent = panel
 
 local classScroll = Instance.new("ScrollingFrame")
 classScroll.Name = "Classes"
-classScroll.Size = UDim2.new(1, -20, 0, 185)
+classScroll.Size = UDim2.new(1, -20, 0, 90)
 classScroll.Position = UDim2.fromOffset(10, 130)
 classScroll.BackgroundColor3 = Color3.fromRGB(34, 48, 38)
 classScroll.BorderSizePixel = 0
@@ -115,6 +115,7 @@ grid.Parent = classScroll
 
 local classButtons = {}
 local selectedClass = "Explorador"
+local refreshClasses
 
 local function makeClassButton(classId, index)
     local button = Instance.new("TextButton")
@@ -152,7 +153,7 @@ local function makeClassButton(classId, index)
     classButtons[classId] = button
 end
 
-function refreshClasses(data)
+refreshClasses = function(data)
     for _, classId in ipairs(classOrder) do
         local button = classButtons[classId]
         if button then
@@ -202,7 +203,7 @@ local function makeActionButton(label, position, size, callback)
     return button
 end
 
-local createButton = makeActionButton("CRIAR SALA", UDim2.new(0, 10, 0, 324), UDim2.new(0.48, -6, 0, 36), function()
+local createButton = makeActionButton("CRIAR SALA", UDim2.new(0, 10, 0, 226), UDim2.new(0.48, -6, 0, 36), function()
     local ok, result = createRoom:InvokeServer()
     if ok and typeof(result) == "table" then
         status.Text = "Código da sala: " .. tostring(result.Code) .. "  •  " ..
@@ -212,7 +213,7 @@ local createButton = makeActionButton("CRIAR SALA", UDim2.new(0, 10, 0, 324), UD
     end
 end)
 
-local startButton = makeActionButton("INICIAR PARTIDA", UDim2.new(0.52, -4, 0, 324), UDim2.new(0.48, -6, 0, 36), function()
+local startButton = makeActionButton("INICIAR PARTIDA", UDim2.new(0.52, -4, 0, 226), UDim2.new(0.48, -6, 0, 36), function()
     local ok, message = startMatch:InvokeServer()
     status.Text = tostring(message)
 end)
@@ -220,7 +221,7 @@ end)
 local codeBox = Instance.new("TextBox")
 codeBox.Name = "CodigoSala"
 codeBox.Size = UDim2.new(1, -20, 0, 34)
-codeBox.Position = UDim2.fromOffset(10, 367)
+codeBox.Position = UDim2.fromOffset(10, 267)
 codeBox.BackgroundColor3 = Color3.fromRGB(43, 54, 47)
 codeBox.TextColor3 = Color3.new(1, 1, 1)
 codeBox.PlaceholderText = "Digite o código de 6 caracteres"
@@ -233,7 +234,7 @@ codeBox.TextSize = 14
 codeBox.Parent = panel
 Instance.new("UICorner", codeBox).CornerRadius = UDim.new(0, 8)
 
-local joinButton = makeActionButton("ENTRAR POR CÓDIGO", UDim2.fromOffset(10, 407), UDim2.new(1, -20, 0, 34), function()
+local joinButton = makeActionButton("ENTRAR POR CÓDIGO", UDim2.fromOffset(10, 307), UDim2.new(1, -20, 0, 34), function()
     local ok, message = joinByCode:InvokeServer(codeBox.Text)
     status.Text = tostring(message)
 end)
