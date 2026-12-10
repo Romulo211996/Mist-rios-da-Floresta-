@@ -42,3 +42,12 @@ O projeto deve evitar depender de recursos exclusivos do Roblox Studio tradicion
 ## Estado atual
 
 O projeto está organizado na branch `desenvolvimento`. A branch `main` permanece como referência inicial.
+
+
+## Sistemas em preparação
+
+- Classes e economia: docs/SISTEMAS-CLASSES-SOBREVIVENCIA.md
+- Dragões e encontros: docs/DRAGOES-E-CRIATURAS.md
+- Plano do protótipo: docs/PLANO-DO-PROTOTIPO.md
+
+O código da branch desenvolvimento é uma base de protótipo. Ainda precisa ser instalado e testado no Roblox; não representa uma versão pronta para publicação.
