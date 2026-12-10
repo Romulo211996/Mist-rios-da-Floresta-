@@ -45,3 +45,10 @@ Essas verificações serão feitas antes de escolher uma técnica que dependa de
 - src/Roblox/Systems/DragonEncounter.server.lua — Script em ServerScriptService.
 
 Antes de colar os scripts, confirme se a versão atual do Studio Lite permite criar ModuleScripts, Scripts e pastas nos serviços indicados. Se não permitir, não force uma instalação incompleta: primeiro vamos adaptar o fluxo às ferramentas disponíveis.
+
+## Regras e plano das próximas etapas
+
+- `docs/REGRAS-OFICIAIS-DE-PARTIDA-E-RESGATE.md` — regras aprovadas para lobby, 12 jogadores, códigos de entrada tardia, armas temporárias, Vampiro, bandagens e derrota coletiva.
+- `docs/PLANO-TECNICO-IMPLEMENTACAO.md` — auditoria estática do protótipo atual, ordem de implementação e critérios de teste.
+
+A próxima implementação deve começar pela base de estado de partida e pelo lobby. Não instalar os sistemas antigos como se já fossem o fluxo final: a progressão atual ainda equipa classes diretamente no personagem e precisa ser adaptada para seleção no lobby.
