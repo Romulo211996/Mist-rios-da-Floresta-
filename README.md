@@ -1,6 +1,6 @@
 # Mistérios da Floresta
 
-Projeto de uma experiência original de fantasia, aventura e exploração no Roblox.
+Projeto de uma experiência original de fantasia, aventura, exploração e sobrevivência leve no Roblox.
 
 ## Objetivo
 
@@ -14,6 +14,8 @@ O projeto deve evitar depender de recursos exclusivos do Roblox Studio tradicion
 - Descoberta de criaturas e espécies de dragões com diferentes níveis de raridade.
 - Dragões jovens que podem crescer junto com o jogador.
 - Dragões adultos cuja confiança precisa ser conquistada.
+- Classes desbloqueáveis por moedas e diamantes conquistados jogando.
+- Sistema de fome e alimentação com coleta e descoberta de alimentos.
 - Progressão, coleção e interação com o mundo.
 
 ## Princípios técnicos
@@ -24,6 +26,7 @@ O projeto deve evitar depender de recursos exclusivos do Roblox Studio tradicion
 4. Preparar instruções claras para inserir e configurar cada recurso usando as ferramentas realmente disponíveis.
 5. Validar compatibilidade antes de depender de APIs ou funcionalidades específicas.
 6. Não incluir credenciais, tokens ou dados pessoais no repositório.
+7. Priorizar uma experiência justa, sem obrigar compras com Robux para obter recursos básicos.
 
 ## Etapas iniciais
 
@@ -31,9 +34,11 @@ O projeto deve evitar depender de recursos exclusivos do Roblox Studio tradicion
 2. Estrutura técnica e convenções Luau.
 3. Protótipo da primeira região explorável.
 4. Base de dados e sistema inicial de criaturas.
-5. Interface, inventário e progressão.
-6. Testes e guia de montagem pelo Studio Lite.
+5. Sistema de moedas, diamantes e classes.
+6. Sistema de fome, coleta e alimentação.
+7. Interface, inventário e progressão.
+8. Testes e guia de montagem pelo Studio Lite.
 
 ## Estado atual
 
-Repositório inicializado com este documento. A implementação começa na branch `desenvolvimento`, preservando a branch `main` como referência inicial.
+O projeto está organizado na branch `desenvolvimento`. A branch `main` permanece como referência inicial.
