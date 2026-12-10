@@ -1,0 +1,225 @@
+-- MISTERIOS DA FLORESTA
+-- Protótipo de progressão, classes, fome e coleta de alimentos.
+-- Instale como Script em ServerScriptService.
+-- ClassCatalog.lua deve estar em ServerScriptService/Modules.
+-- Dados ficam apenas na memória nesta versão; DataStore virá após os testes.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local ClassCatalog = require(script.Parent:WaitForChild("Modules"):WaitForChild("ClassCatalog"))
+
+local REMOTES_NAME = "MDF_Remotes"
+local FOOD_FOLDER_NAME = "MDF_Alimentos"
+local HUNGER_MAX, HUNGER_INTERVAL, HUNGER_LOSS = 100, 60, 2
+
+local remotes = ReplicatedStorage:FindFirstChild(REMOTES_NAME) or Instance.new("Folder")
+remotes.Name = REMOTES_NAME
+remotes.Parent = ReplicatedStorage
+
+local function remoteFunction(name)
+    local remote = remotes:FindFirstChild(name) or Instance.new("RemoteFunction")
+    remote.Name = name
+    remote.Parent = remotes
+    return remote
+end
+
+local purchaseClass = remoteFunction("ComprarClasse")
+local equipClass = remoteFunction("EquiparClasse")
+local consumeFood = remoteFunction("ConsumirAlimento")
+local playerState = {}
+
+local function stat(player, name)
+    local leaderstats = player:FindFirstChild("leaderstats")
+    return leaderstats and leaderstats:FindFirstChild(name)
+end
+
+local function setHunger(player, value)
+    local hunger = math.clamp(value, 0, HUNGER_MAX)
+    player:SetAttribute("Fome", hunger)
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        local data = ClassCatalog.Get(player:GetAttribute("ClasseAtual") or ClassCatalog.StarterClass)
+        local normalSpeed = 16 + (data and data.WalkSpeedBonus or 0)
+        humanoid.WalkSpeed = hunger <= 0 and math.max(10, normalSpeed - 4) or normalSpeed
+    end
+end
+
+local function createStats(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+    for _, entry in ipairs({{"Moedas", 500}, {"Diamantes", 0}, {"Alimentos", 0}}) do
+        local value = Instance.new("IntValue")
+        value.Name = entry[1]
+        value.Value = entry[2]
+        value.Parent = leaderstats
+    end
+end
+
+local function createClassWeapon(player, classId)
+    local classData = ClassCatalog.Get(classId)
+    if not classData or not classData.Weapon then return end
+    local backpack = player:FindFirstChildOfClass("Backpack")
+    if not backpack then return end
+
+    for _, container in ipairs({backpack, player.Character}) do
+        if container then
+            for _, item in ipairs(container:GetChildren()) do
+                if item:IsA("Tool") and item:GetAttribute("MDF_ClassWeapon") then
+                    item:Destroy()
+                end
+            end
+        end
+    end
+
+    local weapon = classData.Weapon
+    local tool = Instance.new("Tool")
+    tool.Name = weapon.DisplayName
+    tool.RequiresHandle = true
+    tool.CanBeDropped = true
+    tool:SetAttribute("MDF_ClassWeapon", true)
+    tool:SetAttribute("MDF_ClassId", classId)
+    tool:SetAttribute("MDF_WeaponId", weapon.Id)
+    tool:SetAttribute("MDF_Damage", weapon.Damage or 0)
+    tool:SetAttribute("MDF_FireRate", weapon.FireRate or weapon.Cooldown or 1)
+    tool:SetAttribute("MDF_Range", weapon.Range or 8)
+    tool:SetAttribute("MDF_InfiniteAmmo", weapon.InfiniteAmmo == true)
+    tool:SetAttribute("MDF_CooksMeatOnDefeat", weapon.CooksMeatOnDefeat == true)
+    tool:SetAttribute("MDF_HealOnHit", weapon.HealOnHit or 0)
+
+    local handle = Instance.new("Part")
+    handle.Name = "Handle"
+    handle.Size = Vector3.new(1, 3, 1)
+    handle.Color = classId == "Infernal" and Color3.fromRGB(235, 85, 35)
+        or classId == "Alien" and Color3.fromRGB(80, 220, 150)
+        or classId == "Cyborg" and Color3.fromRGB(110, 155, 210)
+        or classId == "Vampire" and Color3.fromRGB(125, 35, 55)
+        or Color3.fromRGB(170, 155, 105)
+    handle.Material = classId == "Infernal" and Enum.Material.Neon or Enum.Material.Metal
+    handle.Parent = tool
+    tool.Parent = backpack
+end
+
+local function applyClass(player, classId)
+    local data = ClassCatalog.Get(classId)
+    if not data then return false, "Classe invalida." end
+    player:SetAttribute("ClasseAtual", classId)
+    createClassWeapon(player, classId)
+    setHunger(player, player:GetAttribute("Fome") or HUNGER_MAX)
+    return true, "Classe equipada: " .. data.DisplayName
+end
+
+purchaseClass.OnServerInvoke = function(player, classId)
+    if typeof(classId) ~= "string" then return false, "Pedido invalido." end
+    local data = ClassCatalog.Get(classId)
+    local state = playerState[player]
+    if not data then return false, "Essa classe nao existe." end
+    if not state then return false, "Dados ainda nao estao prontos." end
+    if state.OwnedClasses[classId] then return false, "Voce ja possui essa classe." end
+
+    local coins, diamonds = stat(player, "Moedas"), stat(player, "Diamantes")
+    if not coins or not diamonds then return false, "Carteira indisponivel." end
+    if coins.Value < data.CostCoins or diamonds.Value < data.CostDiamonds then
+        return false, "Moedas ou diamantes insuficientes."
+    end
+    coins.Value -= data.CostCoins
+    diamonds.Value -= data.CostDiamonds
+    state.OwnedClasses[classId] = true
+    return true, "Classe desbloqueada: " .. data.DisplayName
+end
+
+equipClass.OnServerInvoke = function(player, classId)
+    local state = playerState[player]
+    if not state or not state.OwnedClasses[classId] then
+        return false, "Voce ainda nao desbloqueou essa classe."
+    end
+    return applyClass(player, classId)
+end
+
+consumeFood.OnServerInvoke = function(player)
+    local food = stat(player, "Alimentos")
+    if not food or food.Value <= 0 then return false, "Voce nao tem alimentos." end
+    local hunger = player:GetAttribute("Fome") or HUNGER_MAX
+    if hunger >= HUNGER_MAX then return false, "Voce nao esta com fome." end
+    food.Value -= 1
+    setHunger(player, hunger + 25)
+    return true, "Voce comeu e recuperou um pouco de fome."
+end
+
+local function makeFoodPickup(parent, name, position)
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Shape = Enum.PartType.Ball
+    part.Size = Vector3.new(2, 2, 2)
+    part.Position = position
+    part.Anchored = true
+    part.CanCollide = false
+    part.Material = Enum.Material.Neon
+    part.Color = name == "FrutaDaFloresta" and Color3.fromRGB(190, 70, 75)
+        or Color3.fromRGB(190, 160, 90)
+    part.Parent = parent
+
+    local prompt = Instance.new("ProximityPrompt")
+    prompt.ActionText = "Coletar"
+    prompt.ObjectText = name == "FrutaDaFloresta" and "Fruta da floresta" or "Cogumelo"
+    prompt.HoldDuration = 0.25
+    prompt.MaxActivationDistance = 10
+    prompt.Parent = part
+
+    local collected = false
+    prompt.Triggered:Connect(function(player)
+        if collected then return end
+        local food = stat(player, "Alimentos")
+        if not food then return end
+        collected = true
+        food.Value += 1
+        part:Destroy()
+    end)
+end
+
+local function createFoodField()
+    local old = Workspace:FindFirstChild(FOOD_FOLDER_NAME)
+    if old then old:Destroy() end
+    local folder = Instance.new("Folder")
+    folder.Name = FOOD_FOLDER_NAME
+    folder.Parent = Workspace
+    makeFoodPickup(folder, "FrutaDaFloresta", Vector3.new(-14, 2, 8))
+    makeFoodPickup(folder, "Cogumelo", Vector3.new(16, 2, -12))
+    makeFoodPickup(folder, "FrutaDaFloresta", Vector3.new(24, 2, 22))
+    makeFoodPickup(folder, "Cogumelo", Vector3.new(-25, 2, -22))
+end
+
+local function onCharacterAdded(player, character)
+    local humanoid = character:WaitForChild("Humanoid", 10)
+    if humanoid then
+        setHunger(player, player:GetAttribute("Fome") or HUNGER_MAX)
+        task.wait(0.5)
+        createClassWeapon(player, player:GetAttribute("ClasseAtual") or ClassCatalog.StarterClass)
+    end
+end
+
+Players.PlayerAdded:Connect(function(player)
+    createStats(player)
+    playerState[player] = {OwnedClasses = {[ClassCatalog.StarterClass] = true}}
+    player:SetAttribute("ClasseAtual", ClassCatalog.StarterClass)
+    setHunger(player, HUNGER_MAX)
+    player.CharacterAdded:Connect(function(character) onCharacterAdded(player, character) end)
+
+    task.spawn(function()
+        while player.Parent do
+            task.wait(HUNGER_INTERVAL)
+            if player.Parent then
+                setHunger(player, (player:GetAttribute("Fome") or HUNGER_MAX) - HUNGER_LOSS)
+            end
+        end
+    end)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    playerState[player] = nil
+end)
+
+createFoodField()
+print("Mistérios da Floresta: progressao e sobrevivencia inicial carregadas.")
