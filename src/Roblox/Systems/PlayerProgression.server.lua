@@ -69,11 +69,17 @@ local function setHunger(player, value)
     end
 end
 
-local function createStats(player)
+local function createStats(player, transferred)
+    transferred = typeof(transferred) == "table" and transferred or {}
     local leaderstats = Instance.new("Folder")
     leaderstats.Name = "leaderstats"
     leaderstats.Parent = player
-    for _, entry in ipairs({{"Moedas", 2000}, {"Diamantes", 10}, {"Alimentos", 0}}) do
+    local defaults = {
+        {"Moedas", math.clamp(math.floor(tonumber(transferred.Coins) or 2000), 0, 1000000)},
+        {"Diamantes", math.clamp(math.floor(tonumber(transferred.Diamonds) or 10), 0, 100000)},
+        {"Alimentos", math.clamp(math.floor(tonumber(transferred.Food) or 0), 0, 1000)},
+    }
+    for _, entry in ipairs(defaults) do
         local value = Instance.new("IntValue")
         value.Name = entry[1]
         value.Value = entry[2]
@@ -135,6 +141,9 @@ local function applyClass(player, classId)
 end
 
 purchaseClass.OnServerInvoke = function(player, classId)
+    if player:GetAttribute("MDF_InMatch") == true then
+        return false, "As classes só podem ser compradas no lobby."
+    end
     if typeof(classId) ~= "string" then return false, "Pedido invalido." end
     local data = ClassCatalog.Get(classId)
     local state = playerState[player]
@@ -154,6 +163,9 @@ purchaseClass.OnServerInvoke = function(player, classId)
 end
 
 equipClass.OnServerInvoke = function(player, classId)
+    if player:GetAttribute("MDF_InMatch") == true then
+        return false, "As classes só podem ser escolhidas no lobby."
+    end
     local state = playerState[player]
     if not state or not state.OwnedClasses[classId] then
         return false, "Voce ainda nao desbloqueou essa classe."
@@ -252,10 +264,63 @@ local function onCharacterAdded(player, character)
     end
 end
 
+local function readMatchTransfer(player)
+    local joinData
+    pcall(function() joinData = player:GetJoinData() end)
+    local teleportData = joinData and joinData.TeleportData
+    if typeof(teleportData) ~= "table" or teleportData.MDFMatchStarted ~= true then
+        return nil, false
+    end
+    local playersData = teleportData.MDF_Players
+    local transfer = typeof(playersData) == "table" and playersData[tostring(player.UserId)] or nil
+    return typeof(transfer) == "table" and transfer or nil, true
+end
+
+local function cleanOwnedClasses(rawOwned)
+    local owned = {[ClassCatalog.StarterClass] = true}
+    if typeof(rawOwned) == "table" then
+        for classId, isOwned in pairs(rawOwned) do
+            if typeof(classId) == "string" and isOwned == true and ClassCatalog.Get(classId) then
+                owned[classId] = true
+            end
+        end
+    end
+    return owned
+end
+
+local matchDataFunction = ServerStorage:FindFirstChild("MDF_GetMatchPlayerData")
+if not matchDataFunction then
+    matchDataFunction = Instance.new("BindableFunction")
+    matchDataFunction.Name = "MDF_GetMatchPlayerData"
+    matchDataFunction.Parent = ServerStorage
+end
+matchDataFunction.OnInvoke = function(player)
+    local state = playerState[player]
+    if not state then return nil end
+    local coins, diamonds, food = stat(player, "Moedas"), stat(player, "Diamantes"), stat(player, "Alimentos")
+    local owned = {}
+    for classId, isOwned in pairs(state.OwnedClasses) do
+        if isOwned then owned[classId] = true end
+    end
+    return {
+        ClassId = player:GetAttribute("ClasseAtual") or ClassCatalog.StarterClass,
+        OwnedClasses = owned,
+        Coins = coins and coins.Value or 0,
+        Diamonds = diamonds and diamonds.Value or 0,
+        Food = food and food.Value or 0,
+    }
+end
+
 Players.PlayerAdded:Connect(function(player)
-    createStats(player)
-    playerState[player] = {OwnedClasses = {[ClassCatalog.StarterClass] = true}}
-    player:SetAttribute("ClasseAtual", ClassCatalog.StarterClass)
+    local transfer, joinedMatch = readMatchTransfer(player)
+    local ownedClasses = cleanOwnedClasses(transfer and transfer.OwnedClasses)
+    local selectedClass = transfer and transfer.ClassId
+    if not ownedClasses[selectedClass] then selectedClass = ClassCatalog.StarterClass end
+    player:SetAttribute("MDF_InMatch", joinedMatch)
+    player:SetAttribute("MDF_LateJoin", joinedMatch and transfer == nil)
+    createStats(player, transfer)
+    playerState[player] = {OwnedClasses = ownedClasses}
+    player:SetAttribute("ClasseAtual", selectedClass or ClassCatalog.StarterClass)
     setHunger(player, HUNGER_MAX)
     player.CharacterAdded:Connect(function(character) onCharacterAdded(player, character) end)
 
