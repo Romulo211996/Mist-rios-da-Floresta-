@@ -185,8 +185,14 @@ end
 
 Players.PlayerRemoving:Connect(function(player)
     if room.HostUserId == player.UserId and not room.Started then
-        local remaining = Players:GetPlayers()
-        room.HostUserId = remaining[1] and remaining[1].UserId or nil
+        local nextHost = nil
+        for _, candidate in ipairs(Players:GetPlayers()) do
+            if candidate ~= player then
+                nextHost = candidate
+                break
+            end
+        end
+        room.HostUserId = nextHost and nextHost.UserId or nil
         if not room.HostUserId then room.Code = nil end
     end
 end)
