@@ -28,6 +28,7 @@ end
 local purchaseClass = remoteFunction("ComprarClasse")
 local equipClass = remoteFunction("EquiparClasse")
 local consumeFood = remoteFunction("ConsumirAlimento")
+local queryState = remoteFunction("ConsultarEstado")
 local playerState = {}
 
 local function stat(player, name)
@@ -158,6 +159,29 @@ equipClass.OnServerInvoke = function(player, classId)
         return false, "Voce ainda nao desbloqueou essa classe."
     end
     return applyClass(player, classId)
+end
+
+
+queryState.OnServerInvoke = function(player)
+    local state = playerState[player]
+    if not state then return nil end
+    local coins, diamonds, food = stat(player, "Moedas"), stat(player, "Diamantes"), stat(player, "Alimentos")
+    local classId = player:GetAttribute("ClasseAtual") or ClassCatalog.StarterClass
+    local classData = ClassCatalog.Get(classId)
+    local owned = {}
+    for id, isOwned in pairs(state.OwnedClasses) do
+        owned[id] = isOwned == true
+    end
+    return {
+        ClassId = classId,
+        ClassName = classData and classData.DisplayName or classId,
+        Hunger = player:GetAttribute("Fome") or HUNGER_MAX,
+        Coins = coins and coins.Value or 0,
+        Diamonds = diamonds and diamonds.Value or 0,
+        Food = food and food.Value or 0,
+        Capacity = classData and classData.BackpackCapacity or 12,
+        Owned = owned,
+    }
 end
 
 consumeFood.OnServerInvoke = function(player)
