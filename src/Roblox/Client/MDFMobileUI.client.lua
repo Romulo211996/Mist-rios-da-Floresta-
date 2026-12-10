@@ -148,9 +148,9 @@ end)
 local function refresh()
     local ok, data = pcall(function() return stateRemote:InvokeServer() end)
     if not ok or not data then return end
-    status.Text = string.format("Classe: %s  |  Fome: %d/100\nMoedas: %d  |  Diamantes: %d  |  Alimentos: %d/%d",
+    status.Text = string.format("Classe: %s  |  Fome: %d/100\nMoedas: %d  |  Diamantes: %d  |  Alimentos: %d/%d  |  Bandagens: %d",
         tostring(data.ClassName), data.Hunger or 0, data.Coins or 0, data.Diamonds or 0,
-        data.Food or 0, data.Capacity or 0)
+        data.Food or 0, data.Capacity or 0, data.Bandages or 0)
     for classId, button in pairs(buttons) do
         local owned = data.Owned and data.Owned[classId]
         button.Text = classNames[classId] .. (owned and "  [EQUIPAR]" or "\n" .. classCosts[classId])
