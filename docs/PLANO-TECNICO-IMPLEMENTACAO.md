@@ -17,8 +17,11 @@ Os scripts existentes na branch `desenvolvimento` foram lidos para planejar a in
 ### Lacunas identificadas
 
 - A progressão atual equipa uma classe no personagem e não separa claramente lobby e partida.
-- Não existe ciclo formal de sala/lobby, anfitrião, início de partida ou código de convite.
-- Não existe roteamento para servidor reservado nem entrada tardia.
+- Foi adicionado um primeiro serviço de salas em `src/Roblox/Systems/Matchmaking.server.lua`: anfitrião, código de seis caracteres, servidor reservado, registro temporário no MemoryStore e tentativa de entrada tardia pelo mesmo código. É um protótipo estático ainda não executado no Roblox.
+- O serviço depende de configurar `Max Players = 12` no Place. A capacidade real do servidor reservado deve ser validada em teste; o script não consegue alterar sozinho essa configuração.
+- A seleção visual de classes no lobby ainda não foi implementada. A interface móvel atual ainda mostra a loja durante a partida.
+- A posse de classes e moedas ainda é somente em memória no protótipo antigo. Como o teleporte muda de servidor, a transferência/persistência segura desses dados precisa ser implementada antes de bloquear a troca de classe no jogo ou considerar o fluxo pronto.
+- A entrada tardia ainda não possui tela de seleção de classe antes de liberar o jogador no mapa.
 - O combate atual não possui estado de jogador caído e a morte normal do Humanoid ainda não foi substituída por um sistema de resgate.
 - O inventário atual tem um contador genérico de alimentos; não há bandagens.
 - As armas são geradas como armas da classe, mas ainda não há catálogo de armas temporárias encontradas no mapa nem limpeza vinculada ao fim da partida.
@@ -30,16 +33,16 @@ Os scripts existentes na branch `desenvolvimento` foram lidos para planejar a in
 
 ### Etapa 1 — Base de estado de partida
 1. Criar um módulo único de estados e transições de partida.
-2. Separar dados permanentes do jogador (classes desbloqueadas/moedas) dos dados temporários da partida (armas encontradas, bandagens e estado de resgate).
+2. Implementar persistência/transferência validada de dados permanentes do jogador (classes desbloqueadas/moedas) e separar dos dados temporários da partida (armas encontradas, bandagens e estado de resgate).
 3. Definir capacidade de 12 e validar toda entrada no servidor.
 4. Criar testes de transição: lobby → preparação → partida → derrota/encerramento.
 
 ### Etapa 2 — Lobby e salas
 1. Criar seleção de classe no lobby, não na interface de exploração.
-2. Criar anfitrião e participantes, com pronto/não pronto.
-3. Criar código de convite curto, sem expor o identificador secreto do servidor reservado.
-4. Resolver o código no servidor e encaminhar o jogador ao servidor reservado correto.
-5. Permitir entrada tardia em partida ativa se houver vaga.
+2. Criar interface de anfitrião e participantes, com pronto/não pronto.
+3. Integrar a interface aos remotes `MDF_CriarSala`, `MDF_IniciarPartida`, `MDF_EntrarPorCodigo` e `MDF_ConsultarSala` já preparados.
+4. Persistir/transferir classes desbloqueadas e moedas de forma segura entre servidores.
+5. Validar código, servidor reservado, capacidade configurada em 12 e entrada tardia.
 6. Ao entrar tarde, apresentar seleção de classe antes de liberar o personagem no mapa.
 7. Testar limite, código inválido, sala cheia, partida encerrada e desconexões.
 
