@@ -40,6 +40,8 @@ gui.Name = "MDF_Interface"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
 gui.Parent = player:WaitForChild("PlayerGui")
+-- A interface de sobrevivência só aparece no servidor reservado da partida.
+gui.Enabled = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 
 local panel = Instance.new("Frame")
 panel.Name = "Painel"
