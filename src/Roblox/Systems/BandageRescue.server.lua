@@ -14,6 +14,7 @@ local SELF_HEAL = 25
 local REVIVE_HEALTH_FRACTION = 0.35
 local PICKUP_FOLDER_NAME = "MDF_BandagensNoMapa"
 local DOWN_EVENT_NAME = "MDF_ForcarEstadoCaido"
+local IS_RESERVED_MATCH = game.PrivateServerId ~= "" and game.PrivateServerOwnerId == 0
 
 local remotes = ReplicatedStorage:WaitForChild("MDF_Remotes")
 local useBandage = remotes:FindFirstChild("MDF_UsarBandagem")
@@ -132,6 +133,7 @@ forceDown.Event:Connect(function(player)
 end)
 
 useBandage.OnServerInvoke = function(player)
+    if not IS_RESERVED_MATCH then return false, "Bandagens só podem ser usadas durante a partida." end
     if downed[player] or player:GetAttribute("MDF_Caido") == true then
         return false, "Você precisa ser revivido por outro jogador."
     end
@@ -204,25 +206,27 @@ local function watchCharacter(player, character)
     end)
 end
 
-Players.PlayerAdded:Connect(function(player)
-    setBandages(player, 0)
-    player:SetAttribute("MDF_Caido", false)
-    player:SetAttribute("MDF_DerrotaColetiva", false)
-    player.CharacterAdded:Connect(function(character) watchCharacter(player, character) end)
-    if player.Character then watchCharacter(player, player.Character) end
-end)
+if IS_RESERVED_MATCH then
+    Players.PlayerAdded:Connect(function(player)
+        setBandages(player, 0)
+        player:SetAttribute("MDF_Caido", false)
+        player:SetAttribute("MDF_DerrotaColetiva", false)
+        player.CharacterAdded:Connect(function(character) watchCharacter(player, character) end)
+        if player.Character then watchCharacter(player, player.Character) end
+    end)
 
-Players.PlayerRemoving:Connect(function(player)
-    downed[player] = nil
-    healCooldown[player] = nil
-    removeRevivePrompt(player)
-    checkTeamWipe()
-end)
+    Players.PlayerRemoving:Connect(function(player)
+        downed[player] = nil
+        healCooldown[player] = nil
+        removeRevivePrompt(player)
+        checkTeamWipe()
+    end)
 
-for _, player in ipairs(Players:GetPlayers()) do
-    setBandages(player, player:GetAttribute("MDF_Bandagens") or 0)
-    if player.Character then watchCharacter(player, player.Character) end
+    for _, player in ipairs(Players:GetPlayers()) do
+        setBandages(player, player:GetAttribute("MDF_Bandagens") or 0)
+        if player.Character then watchCharacter(player, player.Character) end
+    end
+
+    createPickups()
 end
-
-createPickups()
 print("MDF: protótipo de bandagens e resgate carregado.")
