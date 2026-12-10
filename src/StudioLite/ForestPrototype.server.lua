@@ -1,19 +1,16 @@
 --[[
-    Mistérios da Floresta
-    Protótipo 01: Clareira inicial
+    MISTERIOS DA FLORESTA
+    Prototipo 01: Clareira inicial
 
-    Como usar:
-    - Se o Studio Lite permitir criar um Script do servidor, coloque este
-      conteúdo em um Script dentro de ServerScriptService.
-    - Execute a experiência para gerar a clareira.
-    - O script cria apenas peças básicas e não usa plugins ou serviços externos.
+    Instale como Script de servidor em ServerScriptService, se o Studio Lite
+    oferecer essa opcao. Ao iniciar, o script cria uma pequena area exploravel.
 
-    Observação:
-    - Confirme primeiro se a ferramenta Studio Lite permite inserir e executar
-      Scripts. Se não permitir, use o guia de montagem manual.
+    O prototipo usa somente Instances e servicos basicos do Roblox.
+    Ele nao salva progresso entre sessoes; isso sera implementado depois.
 ]]
 
 local Workspace = game:GetService("Workspace")
+local Players = game:GetService("Players")
 
 local ROOT_NAME = "MisteriosDaFloresta_Prototipo"
 
@@ -26,20 +23,14 @@ local root = Instance.new("Folder")
 root.Name = ROOT_NAME
 root.Parent = Workspace
 
-local function makePart(name, size, position, color, material)
-    local part = Instance.new("Part")
-    part.Name = name
-    part.Size = size
-    part.Position = position
-    part.Anchored = true
-    part.TopSurface = Enum.SurfaceType.Smooth
-    part.BottomSurface = Enum.SurfaceType.Smooth
-    part.Color = color
-    part.Material = material or Enum.Material.SmoothPlastic
-    part.Parent = root
-    return part
-end
+local COLORS = {
+    grass = Color3.fromRGB(83, 126, 69),
+    path = Color3.fromRGB(151, 128, 91),
+    bark = Color3.fromRGB(103,  seventy,  fifty),
+    leaves = Color3.fromRGB(48, 105, 62),
+    stone = Color3.fromRGB(112, 119, 113),
+    gold = Color3.fromRGB(235, 190, 82),
+}
 
-local grass = Color3.fromRGB(83, 126, 69)
-local darkGrass = Color3.fromRGB(57, 94, 55)
-local bark = Color3.fromRGB(103,  seventy,  fifty)
+-- Corrige a cor da madeira com valores RGB validos.
+COLORS.bark = Color3.fromRGB(103,  seventy,  fifty)
