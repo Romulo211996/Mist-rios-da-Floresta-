@@ -9,6 +9,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
 local Terrain = Workspace.Terrain
 
+-- Oculta a placa padrao para nao cobrir o terreno natural.
+for _, plateName in ipairs({"Baseplate", "Placa de Base"}) do
+    local plate = Workspace:FindFirstChild(plateName)
+    if plate and plate:IsA("BasePart") then
+        plate.Transparency = 1
+        plate.CanCollide = false
+    end
+end
+
 local ROOT_NAME = "MDF_Mapa"
 local old = Workspace:FindFirstChild(ROOT_NAME)
 if old then old:Destroy() end
@@ -301,9 +310,16 @@ end
 -- Lago feito com Terrain Water para evitar a aparencia de esfera de vidro.
 local lakeX, lakeZ = 170, -155
 Terrain:FillBall(Vector3.new(lakeX, -2, lakeZ), 50, Enum.Material.Air)
-Terrain:FillBall(Vector3.new(lakeX, -5, lakeZ), 48, Enum.Material.Water)
-Terrain:FillBall(Vector3.new(lakeX + 22, -5, lakeZ + 8), 30, Enum.Material.Water)
-Terrain:FillBall(Vector3.new(lakeX - 24, -5, lakeZ - 10), 27, Enum.Material.Water)
+-- Fatias de agua sobrepostas criam um contorno oval e uma superficie nivelada.
+for offset = -36, 36, 6 do
+    local factor = math.sqrt(math.max(0, 1 - (offset / 42) ^ 2))
+    local width = math.max(8, 94 * factor)
+    Terrain:FillBlock(
+        CFrame.new(lakeX, -2, lakeZ + offset),
+        Vector3.new(width, 4, 8),
+        Enum.Material.Water
+    )
+end
 for i = 1, 16 do
     local a = math.rad(i * 22.5)
     local r = 47 + (i % 3) * 4
