@@ -1079,23 +1079,33 @@ local function montarLobby()
   end
   local bp = placa(pastaLobby, V(c.X - 30, chaoRay(c.X - 30, c.Z - 20), c.Z - 20), txt, 16, 11, math.pi)
 
-  -- Port\u{E3}o da Expedi\u{E7}\u{E3}o
-  local pz = c.Z + 66
-  local gy = chaoRay(c.X, pz)
-  for _, s in ipairs({ -1, 1 }) do
-    novo(pastaLobby, V(5, 24, 5), V(c.X + s * 13, gy + 11, pz), rgb(96, 92, 90), Enum.Material.Rock)
-    lampiao(pastaLobby, c.X + s * 19, pz, 9)
+  -- TRILHA ABERTA DA EXPEDIÇÃO: sem portal e sem barreira mágica.
+  -- Continuação natural do acampamento em direção à floresta.
+  local pz = c.Z + 68
+  for i = 0, 9 do
+    local z = c.Z + 54 + i * 7
+    local x = c.X + math.sin(i * 0.42) * 2.5
+    local gy = chaoRay(x, z)
+    local pedraTrilha = novo(pastaLobby, V(7.5, 0.35, 5.8),
+      V(x, gy + 0.16, z), i % 2 == 0 and rgb(105, 101, 91) or rgb(88, 86, 80),
+      Enum.Material.Slate)
+    pedraTrilha.CFrame = pedraTrilha.CFrame * CFrame.Angles(0, math.rad((i % 3 - 1) * 7), 0)
   end
-  local lint = novo(pastaLobby, V(32, 4, 5), V(c.X, gy + 24, pz), rgb(80, 76, 74), Enum.Material.Rock)
-  textoNa(lint, "PORT\u{C3}O DA EXPEDI\u{C7}\u{C3}O", rgb(150, 230, 255), Enum.Font.Fondamento)
-  local veu = novo(pastaLobby, V(22, 20, 0.6), V(c.X, gy + 11.5, pz), rgb(120, 220, 255), Enum.Material.Neon)
-  veu.Transparency = 0.6
-  veu.CanCollide = false
-  local vl = Instance.new("PointLight", veu); vl.Color = veu.Color; vl.Range = 36; vl.Brightness = 1.4
-  local em = Instance.new("ParticleEmitter", veu)
-  em.Rate = 12; em.Lifetime = NumberRange.new(2, 4); em.Speed = NumberRange.new(1, 3)
-  em.Size = NumberSequence.new(0.5); em.LightEmission = 1; em.Color = ColorSequence.new(rgb(140, 230, 255))
-  em.SpreadAngle = Vector2.new(30, 30)
+  local gy = chaoRay(c.X, pz)
+  local placaTrilha = novo(pastaLobby, V(19, 4.2, 0.8),
+    V(c.X, gy + 5.8, pz + 8), rgb(54, 43, 32), Enum.Material.WoodPlanks)
+  textoNa(placaTrilha, "TRILHA DA EXPEDIÇÃO", rgb(238, 215, 170), Enum.Font.GothamBold)
+  for _, lado in ipairs({ -1, 1 }) do
+    local lx = c.X + lado * 12
+    local ly = chaoRay(lx, pz + 2)
+    novo(pastaLobby, V(0.8, 7, 0.8), V(lx, ly + 3.5, pz + 2), COR_MAD_ESC, Enum.Material.Wood)
+    local luzTrilha = novo(pastaLobby, V(1.1, 1.1, 1.1),
+      V(lx, ly + 6.8, pz + 2), rgb(255, 190, 115), Enum.Material.Neon, Enum.PartType.Ball)
+    luzTrilha.CanCollide = false
+    local pl = Instance.new("PointLight", luzTrilha)
+    pl.Color = rgb(255, 177, 105); pl.Range = 13; pl.Brightness = 0.65
+    registrarLuz(luzTrilha, pl)
+  end
 
   -- pad "pronto" + quadro de status
   local py = chaoRay(c.X, c.Z + 48)
