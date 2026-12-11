@@ -185,27 +185,48 @@ firePrompt.Triggered:Connect(function(player)
 end)
 updateFire()
 
--- Bancada de construcoes.
+-- Bancada de construcoes em clareira propria, com acesso livre.
 local bench = folder("BancadaDeConstrucoes")
+-- Piso elevado para destacar a bancada da grama.
+part(bench, "Plataforma da Bancada", Vector3.new(24, 0.45, 20),
+    CFrame.new(0, 2.15, 25), Color3.fromRGB(91, 70, 48), Enum.Material.WoodPlanks)
+-- Degraus de acesso pela frente.
+part(bench, "Degrau inferior", Vector3.new(10, 0.55, 4),
+    CFrame.new(0, 2.0, 13), Color3.fromRGB(103, 76, 48), Enum.Material.WoodPlanks)
+part(bench, "Degrau superior", Vector3.new(10, 0.45, 3),
+    CFrame.new(0, 2.35, 16), Color3.fromRGB(103, 76, 48), Enum.Material.WoodPlanks)
 part(bench, "Tampo da Bancada", Vector3.new(12, 1, 5),
-    CFrame.new(0, 4, 25), Color3.fromRGB(111, 75, 43), Enum.Material.WoodPlanks)
+    CFrame.new(0, 5.0, 25), Color3.fromRGB(111, 75, 43), Enum.Material.WoodPlanks)
 for _, x in ipairs({-5, 5}) do
     for _, z in ipairs({23, 27}) do
-        part(bench, "Perna da Bancada", Vector3.new(0.9, 4, 0.9),
-            CFrame.new(x, 2, z), Color3.fromRGB(68, 45, 29), Enum.Material.Wood)
+        part(bench, "Perna da Bancada", Vector3.new(0.9, 2.5, 0.9),
+            CFrame.new(x, 3.25, z), Color3.fromRGB(68, 45, 29), Enum.Material.Wood)
     end
 end
 part(bench, "Prateleira", Vector3.new(10, 0.5, 2),
-    CFrame.new(0, 1.5, 25), Color3.fromRGB(83, 54, 33), Enum.Material.Wood)
+    CFrame.new(0, 3.0, 25), Color3.fromRGB(83, 54, 33), Enum.Material.Wood)
+-- Materiais decorativos sobre a bancada.
+part(bench, "Tabua de trabalho", Vector3.new(3, 0.25, 1.1),
+    CFrame.new(-3.2, 5.65, 24.5), Color3.fromRGB(151, 112, 67), Enum.Material.Wood)
+part(bench, "Martelo", Vector3.new(2.2, 0.35, 0.45),
+    CFrame.new(2.6, 5.75, 24.4) * CFrame.Angles(0, 0, math.rad(-18)),
+    Color3.fromRGB(93, 66, 43), Enum.Material.Wood)
+part(bench, "Cabeca do Martelo", Vector3.new(0.9, 0.55, 0.65),
+    CFrame.new(3.35, 5.8, 24.4), Color3.fromRGB(105, 109, 108), Enum.Material.Metal)
+-- Placa alta para localizar a bancada de longe.
+part(bench, "Placa Bancada", Vector3.new(8, 2.2, 0.45),
+    CFrame.new(0, 7.0, 32), Color3.fromRGB(69, 48, 31), Enum.Material.WoodPlanks)
+local benchLabel = part(bench, "Letreiro", Vector3.new(6.8, 1.2, 0.2),
+    CFrame.new(0, 7.0, 31.72), Color3.fromRGB(125, 93, 55), Enum.Material.Wood)
 local benchPromptPart = part(bench, "Ponto de Interacao", Vector3.new(2, 2, 2),
-    CFrame.new(0, 5, 22), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
+    CFrame.new(0, 6, 21), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic)
 benchPromptPart.Transparency = 1
 benchPromptPart.CanCollide = false
 local benchPrompt = Instance.new("ProximityPrompt")
 benchPrompt.ActionText = "Consultar"
 benchPrompt.ObjectText = "Bancada de construcoes"
 benchPrompt.HoldDuration = 0.4
-benchPrompt.MaxActivationDistance = 10
+benchPrompt.MaxActivationDistance = 12
 benchPrompt.RequiresLineOfSight = false
 benchPrompt.Parent = benchPromptPart
 benchPrompt.Triggered:Connect(function(player)
@@ -259,9 +280,18 @@ end
 cabin("Cabana do Acampamento", -45, -34, 0)
 cabin("Cabana Abandonada", 48, 38, 180)
 
+-- Lago definido antes da vegetacao para manter suas margens livres.
+local lakeX, lakeZ = 170, -155
+local function insideLakeClearing(x, z, margin)
+    local dx, dz = x - lakeX, z - lakeZ
+    return (dx * dx) / ((54 + margin) * (54 + margin))
+        + (dz * dz) / ((48 + margin) * (48 + margin)) < 1
+end
+
 -- Arvores: troncos verticais e copas em camadas irregulares.
 local trees = folder("Floresta")
 local function tree(x, z, h, radius)
+    if insideLakeClearing(x, z, 14) then return end
     local f = folder("Arvore", trees)
     part(f, "Tronco", Vector3.new(radius, h, radius),
         CFrame.new(x, h / 2, z), Color3.fromRGB(82, 52, 31), Enum.Material.Wood)
@@ -295,35 +325,45 @@ end
 for i = 1, 48 do
     local a = math.rad(i * 47)
     local r = 55 + (i % 8) * 17
-    ball(root, "Rocha", Vector3.new(3 + (i % 3), 2, 3 + (i % 4)),
-        Vector3.new(math.cos(a) * r, 1, math.sin(a) * r),
-        Color3.fromRGB(91, 94, 85), Enum.Material.Rock)
+    local x, z = math.cos(a) * r, math.sin(a) * r
+    if not insideLakeClearing(x, z, 9) then
+        ball(root, "Rocha", Vector3.new(3 + (i % 3), 2, 3 + (i % 4)),
+            Vector3.new(x, 1, z), Color3.fromRGB(91, 94, 85), Enum.Material.Rock)
+    end
 end
 for i = 1, 36 do
     local a = math.rad(i * 53)
     local r = 70 + (i % 7) * 20
-    ball(root, "Arbusto", Vector3.new(5, 3, 5),
-        Vector3.new(math.cos(a) * r, 1.5, math.sin(a) * r),
-        Color3.fromRGB(39, 83, 42), Enum.Material.LeafyGrass)
+    local x, z = math.cos(a) * r, math.sin(a) * r
+    if not insideLakeClearing(x, z, 18) then
+        ball(root, "Arbusto", Vector3.new(5, 3, 5),
+            Vector3.new(x, 1.5, z), Color3.fromRGB(39, 83, 42), Enum.Material.LeafyGrass)
+    end
 end
 
--- Lago feito com Terrain Water para evitar a aparencia de esfera de vidro.
-local lakeX, lakeZ = 170, -155
-Terrain:FillBall(Vector3.new(lakeX, -2, lakeZ), 50, Enum.Material.Air)
--- Fatias de agua sobrepostas criam um contorno oval e uma superficie nivelada.
-for offset = -36, 36, 6 do
-    local factor = math.sqrt(math.max(0, 1 - (offset / 42) ^ 2))
-    local width = math.max(8, 94 * factor)
+-- Lago raso e seguro: substitui apenas a camada superior do solo.
+-- O terreno solido original permanece por baixo, evitando qualquer queda no vazio.
+-- A agua fica com profundidade visual moderada e um fundo de rocha/terra.
+Terrain:FillBlock(CFrame.new(lakeX, -1.2, lakeZ), Vector3.new(88, 3.2, 76), Enum.Material.Air)
+Terrain:FillBlock(CFrame.new(lakeX, -2.2, lakeZ), Vector3.new(82, 2.0, 70), Enum.Material.Ground)
+Terrain:FillBlock(CFrame.new(lakeX, -0.45, lakeZ), Vector3.new(78, 1.5, 66), Enum.Material.Water)
+-- Faixas laterais de agua formam um contorno oval, sem escavar o fundo.
+for offset = -30, 30, 5 do
+    local factor = math.sqrt(math.max(0, 1 - (offset / 35) ^ 2))
+    local width = math.max(6, 78 * factor)
     Terrain:FillBlock(
-        CFrame.new(lakeX, -2, lakeZ + offset),
-        Vector3.new(width, 4, 8),
+        CFrame.new(lakeX, -0.45, lakeZ + offset),
+        Vector3.new(width, 1.5, 6),
         Enum.Material.Water
     )
 end
-for i = 1, 16 do
-    local a = math.rad(i * 22.5)
-    local r = 47 + (i % 3) * 4
-    Terrain:FillBall(Vector3.new(lakeX + math.cos(a) * r, 0, lakeZ + math.sin(a) * r), 12, Enum.Material.Rock)
+-- Margens rochosas baixas, mantendo a passagem livre ao redor da agua.
+for i = 1, 20 do
+    local a = math.rad(i * 18)
+    local x = lakeX + math.cos(a) * 49
+    local z = lakeZ + math.sin(a) * 43
+    ball(root, "Pedra da margem do lago", Vector3.new(4 + (i % 3), 2.2, 3 + (i % 2)),
+        Vector3.new(x, 1.1, z), Color3.fromRGB(91, 94, 85), Enum.Material.Rock)
 end
 
 -- Cadeia de montanhas esculpida em terreno, com cristas e encostas.
