@@ -1,0 +1,33 @@
+name: Validar script Luau
+
+on:
+  push:
+    branches:
+      - desenvolvimento
+    paths:
+      - "script completo corrigido com ClassCatalog.lua"
+      - ".github/workflows/validar-luau.yml"
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar compilador oficial Luau
+        uses: actions/checkout@v4
+        with:
+          repository: luau-lang/luau
+          path: luau-src
+
+      - name: Configurar compilador
+        run: cmake -S luau-src -B luau-src/build -DCMAKE_BUILD_TYPE=Release -DLUAU_BUILD_TESTS=OFF
+
+      - name: Compilar ferramenta oficial
+        run: cmake --build luau-src/build --target Luau.Compile.CLI --config Release -j 2
+
+      - name: Validar sintaxe do script do jogo
+        run: luau-src/build/luau-compile --only-parse "script completo corrigido com ClassCatalog.lua"
+
