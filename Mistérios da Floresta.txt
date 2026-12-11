@@ -1,0 +1,64 @@
+Você é um desenvolvedor sênior de Roblox Luau. Escreva um script único, completo e funcional para ser colocado em um único Script comum (ServerScript) dentro de ServerScriptService do jogo "MISTÉRIOS DA FLORESTA".
+
+REGRAS ESTRITAS DE ARQUITETURA E EXECUÇÃO
+1. Tudo deve rodar em um único Script dentro de ServerScriptService.
+2. NÃO use ModuleScripts externos, LocalScripts para a lógica principal, modelos externos obrigatórios, assets indisponíveis ou serviços pagos/externos.
+3. NÃO use trechos omitidos ("...", "-- implementar depois", placeholders ou pseudocódigo). Entregue o código inteiro, funcional e revisado.
+4. Se alguma parte de UI/input (como botão de correr em tela touch) exigir criação de ScreenGui/TextButton/ContextActionService ou limitação de script único de servidor, implemente da forma mais funcional possível dentro do ServerScript e explique claramente qualquer limitação de rede/cliente sem fingir que algo funciona se não funcionar.
+5. Otimize para estabilidade no Roblox Studio e em celulares Android: use apenas propriedades e APIs válidas do Roblox Luau, evite cálculos pesados por frame, controle loops com task.wait / task.spawn, evite conexões duplicadas, limpe recursos/tarefas ao fim da partida e garanta que a saída de um jogador ou o reinício da partida nunca quebre o loop principal.
+
+ESTRUTURA OBRIGATÓRIA DO WORKSPACE E LOGS
+- Crie uma tabela CONFIG centralizada contendo exatamente:
+  SEMENTE = 7, TAMANHO = 704, LADO_LOBBY = 320, DURACAO_DIA_SEG = 180, JOGADORES_MIN = 1, TEMPO_CONTAGEM = 12, RESPAWN_CRIATURA = 90, HORA_LOBBY = 17.4
+  além das quantidades configuráveis de árvores, pedras, arbustos, samambaias, troncos, flores, cogumelos, vagalumes, lenha, criaturas/sombras e parâmetros de equilíbrio.
+- Registre mensagens claras no Output em cada etapa: início da construção, construção do terreno, criação do lobby, criação da floresta, carregamento das criaturas, inicialização dos sistemas e erros de construção/execução (com xpcall/pcall para que um erro isolado não mate silenciosamente todo o jogo).
+- Ao iniciar, remova Baseplates e SpawnLocations antigas e recrie:
+  Workspace -> MisteriosDaFloresta -> (Lobby, Floresta, Dinamico).
+
+TERRENO E MUNDO ABERTO (Terrain:WriteVoxels EM CHUNKS)
+- Floresta: 704 studs centrados em (0, 0, 0).
+- Lobby: 320 studs centrados em (-1000, 0, 0).
+- Gere terreno orgânico e suave em chunks usando Terrain:WriteVoxels: colinas e montanhas naturais (nunca cubos ou paredes retangulares), áreas planas para acampamentos/construções, trilhas, rochas, picos com neve, lagos irregulares com fundo sólido, areia nas margens, vegetação fora da água, possibilidade de nadar sem cair no limbo, limites físicos de contenção e uma caverna integrada às montanhas com entrada reconhecível, interior explorável e iluminação própria.
+
+LOBBY PRINCIPAL (SEM PORTAIS)
+- Praça central pavimentada, fogueira central com bancos ao redor, SpawnLocation do lobby e letreiro principal com exatamente:
+  "MISTÉRIOS DA FLORESTA"
+  "ACAMPAMENTO DE EXPEDIÇÃO"
+- Três construções com arquitetura própria (paredes, telhados, fachadas, iluminação e identificação visual — não apenas caixas com placa na frente):
+  1) CENTRAL DE CLASSES: visualizar, selecionar e comprar classes.
+  2) SUPRIMENTOS: área de recursos e suprimentos disponíveis.
+  3) BESTIÁRIO: informações das criaturas míticas da floresta.
+- Quadro da expedição exibindo estado da partida, quantidade de jogadores, quantidade de jogadores prontos e contagem regressiva.
+- Área de prontidão com interação "ENTRAR NA EXPEDIÇÃO".
+- Caminhos de pedra, lago próximo com cais de madeira, vegetação nas bordas, iluminação decorativa e paredes invisíveis de limite.
+
+ACAMPAMENTO NA FLORESTA, FOGUEIRA DE 5 NÍVEIS, RECURSOS E BANCADA
+- Fogueira central que COMEÇA APAGADA, possui 5 níveis de evolução com mudanças visuais e de iluminação visíveis para todos, consome combustível ao longo do tempo (mais rápido à noite), fica mais perigosa quando apagada e pode ser alimentada com lenha coletada.
+- Barracas, bancos, lampiões, placas de orientação, trilhas, área de armazenamento/suprimentos, cabana abandonada com caixa de suprimentos interativa (com recompensa controlada pelo servidor) e vegetação ao redor.
+- 4 tipos de árvores distintos (Pinheiro, Carvalho, Bétula, Árvore morta), pedras de vários tamanhos, arbustos comuns e arbustos com frutas/bagas (com cooldown de recuperação), samambaias, troncos caídos, flores, cogumelos brilhantes, vagalumes à noite e lenha no chão (com respawn configurável).
+- Bancada de construções funcional no acampamento, conectada ao inventário de recursos do jogador e estruturada para fabricar itens/receitas reais (não apenas decorativa).
+
+CLASSES, MOVIMENTAÇÃO E CORRIDA
+- Catálogo embutido no script com:
+  - Explorador (inicial, custo 0, mochila 12, bônus velocidade 0)
+  - Alien (1200 moedas + 5 diamantes, mochila 12)
+  - Ciborgue (1800 moedas + 8 diamantes, mochila 14)
+  - Soldado Infernal (1500 moedas + 6 diamantes, mochila 24)
+  - Vampiro (1400 moedas + 6 diamantes, mochila 12, bônus velocidade +2)
+- Verifique moedas e diamantes ao comprar/selecionar classe, desconte recursos e reaplique atributos ao entrar ou renascer.
+- Sistema de movimentação com alternância entre caminhar (base 16 + bônus da classe) e correr (base 24 + bônus da classe), incluindo botão compatível com celular/mobile que persista após respawn.
+
+CRIATURAS MÍTICAS, SOMBRAS, TOCHA, DIA/NOITE, HUD E FLUXO DE PARTIDA
+- 5 sítios/biomas com decoração própria e criaturas selvagens oscilantes/flutuantes que reaparecem após RESPAWN_CRIATURA (90s), domesticáveis gastando Frutas (máximo 2 por jogador), que seguem o jogador sem bloquear/empurrar/prender e executam poderes reais:
+  1) Dragão Esmeralda (8 frutas): sopro de fogo que causa dano às Sombras próximas.
+  2) Unicórnio Lunar (4 frutas): cura gradual do jogador.
+  3) Fênix Solar (6 frutas, voadora): revive o jogador uma vez ao cair na partida.
+  4) Grifo Dourado (5 frutas, voador): aumenta a velocidade de movimento.
+  5) Lobo Espectral (3 frutas): ataca Sombras próximas.
+- Inimigos "Sombras" à noite: surgem na floresta, perseguem jogadores próximos, atacam corpo a corpo (mais dano com fogueira apagada) e sofrem dano perto da fogueira acesa.
+- Ferramenta "Tocha" entregue na expedição com chama visual, luz e ataque funcional contra Sombras à frente e ao alcance (compatível com mobile).
+- Ciclo de dia e noite (180s, lobby em 17.4) controlando Lighting.ClockTime, Brightness, Ambient, OutdoorAmbient, Atmosphere, ColorCorrectionEffect, BloomEffect, SunRaysEffect, PointLights, fogueira, vagalumes e Sombras.
+- HUD responsivo para mobile/Android mostrando dia/noite, horário, barra de combustível da fogueira, lenha, frutas, criaturas domesticadas e limite (X/2), avisos temporários que somem sozinhos e status da expedição.
+- Fluxo LOBBY -> CONTAGEM (12s, mín. 1 jogador) -> PARTIDA -> FIM -> LOBBY com limpeza completa e reinício sem reiniciar o servidor.
+
+Antes de finalizar, revise a sintaxe Luau, nomes de propriedades, hierarquia de instâncias e conexões de eventos para garantir que o código rode sem erros.
