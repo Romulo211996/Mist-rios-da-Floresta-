@@ -1016,185 +1016,240 @@ end
 local function montarLobby()
   local c = LOBBY
   local y0 = chaoRay(c.X, c.Z)
-  local function Lg(sz, dx, dy, dz, cor, mat)
-    return novo(pastaLobby, sz, V(c.X + dx, y0 + dy, c.Z - 52 + dz), cor, mat)
+  local madeira = rgb(105, 72, 48)
+  local madeiraEscura = rgb(48, 38, 32)
+  local pedraClara = rgb(112, 116, 116)
+  local metal = rgb(42, 48, 54)
+  local dourado = rgb(255, 190, 95)
+  local azul = rgb(90, 190, 225)
+
+  local function parte(sz, dx, dy, dz, cor, mat, forma)
+    return novo(pastaLobby, sz, V(c.X + dx, y0 + dy, c.Z + dz), cor, mat, forma)
   end
 
+  local function luzDecorativa(p, cor, alcance, brilho)
+    p.CanCollide = false
+    local l = Instance.new("PointLight")
+    l.Color = cor
+    l.Range = alcance
+    l.Brightness = brilho
+    l.Parent = p
+    registrarLuz(p, l)
+  end
+
+  local function placaLobby(x, z, largura, titulo, corTexto)
+    local gy = chaoRay(x, z)
+    local p = novo(pastaLobby, V(largura, 4.2, 0.8), V(x, gy + 7.2, z),
+      madeiraEscura, Enum.Material.WoodPlanks)
+    textoNa(p, titulo, corTexto or rgb(255, 226, 175), Enum.Font.GothamBold)
+    local moldura = novo(pastaLobby, V(largura + 1.2, 0.35, 1),
+      V(x, gy + 9.45, z), dourado, Enum.Material.Metal)
+    moldura.CanCollide = false
+    return p
+  end
+
+  local function construirLoja(x, z, titulo, largura, profundidade, corLuz)
+    local gy = chaoRay(x, z)
+    local h = 13
+    local function bloco(sz, dx, dy, dz, cor, mat)
+      return novo(pastaLobby, sz, V(x + dx, gy + dy, z + dz), cor, mat)
+    end
+
+    bloco(V(largura, 1, profundidade), 0, 0.5, 0, pedraClara, Enum.Material.Slate)
+    bloco(V(largura, h, 1.2), 0, h / 2 + 1, -profundidade / 2, madeira, Enum.Material.WoodPlanks)
+    bloco(V(1.2, h, profundidade), -largura / 2, h / 2 + 1, 0, madeira, Enum.Material.WoodPlanks)
+    bloco(V(1.2, h, profundidade), largura / 2, h / 2 + 1, 0, madeira, Enum.Material.WoodPlanks)
+    bloco(V(1.2, h, profundidade), -largura / 2 + 3, h / 2 + 1, profundidade / 2, madeira, Enum.Material.WoodPlanks)
+    bloco(V(1.2, h, profundidade), largura / 2 - 3, h / 2 + 1, profundidade / 2, madeira, Enum.Material.WoodPlanks)
+
+    local vidro = bloco(V(largura - 8, 8, 0.45), 0, 6.2, profundidade / 2 - 0.15,
+      corLuz, Enum.Material.Glass)
+    vidro.Transparency = 0.38
+    vidro.CanCollide = false
+
+    bloco(V(largura + 5, 1.2, profundidade + 5), 0, h + 2, 0,
+      metal, Enum.Material.Metal)
+    bloco(V(largura + 2, 0.45, 1), 0, h + 2.8, profundidade / 2 + 2,
+      dourado, Enum.Material.Neon).CanCollide = false
+
+    local letreiro = novo(pastaLobby, V(largura - 5, 3.8, 0.8),
+      V(x, gy + h + 1.1, z + profundidade / 2 + 0.65),
+      madeiraEscura, Enum.Material.Wood)
+    textoNa(letreiro, titulo, rgb(255, 226, 175), Enum.Font.GothamBold)
+
+    for _, lado in ipairs({ -1, 1 }) do
+      local pilar = novo(pastaLobby, V(1.4, h + 1, 1.4),
+        V(x + lado * (largura / 2 - 2), gy + (h + 1) / 2 + 1, z + profundidade / 2),
+        madeiraEscura, Enum.Material.Wood)
+      local lamp = novo(pastaLobby, V(1.25, 1.25, 1.25),
+        V(pilar.Position.X, gy + h + 2.4, z + profundidade / 2),
+        corLuz, Enum.Material.Neon, Enum.PartType.Ball)
+      luzDecorativa(lamp, corLuz, 18, 1)
+    end
+    -- Balcão visível dentro da loja; a fachada permanece aberta para o centro.
+    bloco(V(largura - 12, 2, 3), 0, 2, profundidade / 2 - 5,
+      madeira, Enum.Material.WoodPlanks)
+    bloco(V(largura - 10, 0.35, 3.4), 0, 3.1, profundidade / 2 - 5,
+      metal, Enum.Material.Metal)
+  end
+
+  -- Praça pavimentada: espaço central livre para os jogadores se reunirem.
+  parte(V(132, 0.8, 124), 0, 0.1, 0, pedraClara, Enum.Material.Slate)
+  for i = -5, 5 do
+    parte(V(1.1, 0.12, 116), i * 11, 0.58, 0,
+      i % 2 == 0 and rgb(145, 148, 145) or rgb(91, 99, 101), Enum.Material.Concrete).CanCollide = false
+  end
+  for i = -4, 4 do
+    parte(V(126, 0.12, 0.8), 0, 0.59, i * 13,
+      rgb(82, 91, 91), Enum.Material.Concrete).CanCollide = false
+  end
+
+  -- Spawn no lado de entrada da praça.
   local spawn = Instance.new("SpawnLocation")
+  spawn.Name = "SpawnLobbyMDF"
   spawn.Anchored = true
   spawn.Size = V(12, 1, 12)
-  spawn.Position = V(c.X, y0 + 0.6, c.Z + 22)
+  spawn.Position = V(c.X, y0 + 1.1, c.Z + 34)
   spawn.Transparency = 1
   spawn.CanCollide = false
   spawn.Neutral = true
   spawn.Duration = 0
   spawn.Parent = pastaLobby
 
-  fogoLobby = fogueira(pastaLobby, c.X, c.Z, 1.3)
-
-  -- LODGE moderno de vidro e madeira
-  local concreto, madeira, escuro = rgb(122, 120, 114), rgb(112, 80, 52), rgb(38, 40, 44)
-  Lg(V(38, 1, 24), 0, 0.5, 0, concreto, Enum.Material.Concrete)
-  Lg(V(38, 12, 1), 0, 7, -11.5, madeira, Enum.Material.WoodPlanks)
-  for _, s in ipairs({ -1, 1 }) do
-    Lg(V(1, 12, 24), s * 18.5, 7, 0, madeira, Enum.Material.WoodPlanks)
-    local g = Lg(V(14.5, 12, 0.4), s * 11.5, 7, 11.5, rgb(150, 205, 225), Enum.Material.Glass)
-    g.Transparency = 0.5
-  end
-  Lg(V(8, 3, 1), 0, 11.5, 11.5, madeira, Enum.Material.WoodPlanks)
-  for _, x in ipairs({ -18.5, -4, 4, 18.5 }) do
-    vertical(pastaLobby, c.X + x, y0 + 1, c.Z - 52 + 12, 12.4, 1.5, COR_MAD)
-  end
-  Lg(V(44, 1, 32), 0, 13.8, 2, escuro, Enum.Material.Metal)
-  Lg(V(44, 0.6, 1), 0, 14.5, 18, rgb(60, 62, 66), Enum.Material.Metal)
-  Lg(V(38, 0.8, 12), 0, 0.4, 18, rgb(150, 110, 70), Enum.Material.WoodPlanks)
-  -- interior: balc\u{E3}o, prateleiras, lumin\u{E1}rias
-  Lg(V(14, 3.4, 3), 0, 2.7, -4, COR_MAD, Enum.Material.WoodPlanks)
-  Lg(V(15, 0.4, 3.6), 0, 4.5, -4, escuro, Enum.Material.Slate)
-  for i = 1, 3 do
-    Lg(V(24, 0.5, 2), 0, 2.5 + i * 2.6, -10.2, COR_MAD_ESC, Enum.Material.Wood)
-    for k = 1, 9 do
-      local cor = Color3.fromHSV(rng:NextNumber(), 0.45, 0.85)
-      Lg(V(1.1, 1.3, 1.1), -10 + k * 2.2, 3.3 + i * 2.6, -10.2, cor, Enum.Material.SmoothPlastic)
+  -- Ponto de encontro central.
+  fogoLobby = fogueira(pastaLobby, c.X, c.Z - 5, 1.35)
+  for _, p in ipairs({ { -13, 1 }, { 13, 1 }, { -13, -17 }, { 13, -17 } }) do
+    local bx, bz = c.X + p[1], c.Z + p[2]
+    local by = chaoRay(bx, bz)
+    novo(pastaLobby, V(10, 0.7, 3.2), V(bx, by + 2.2, bz), madeira, Enum.Material.WoodPlanks)
+    for _, side in ipairs({ -1, 1 }) do
+      novo(pastaLobby, V(0.7, 2.2, 3), V(bx + side * 4.2, by + 1.1, bz),
+        madeiraEscura, Enum.Material.Wood)
     end
   end
-  for _, x in ipairs({ -10, 0, 10 }) do
-    local lamp = Lg(V(1.6, 1.6, 1.6), x, 10.5, 2, rgb(255, 205, 140), Enum.Material.Neon)
-    lamp.Shape = Enum.PartType.Ball
-    lamp.CanCollide = false
-    local l = Instance.new("PointLight", lamp)
-    l.Color = rgb(255, 200, 140); l.Range = 22; l.Brightness = 1.4
-    registrarLuz(lamp, l)
-  end
-  local sinal = Lg(V(30, 5, 1), 0, 17.6, 17, rgb(30, 24, 20), Enum.Material.Wood)
-  sinal.CFrame = sinal.CFrame * CFrame.Angles(0, math.pi, 0)
-  textoNa(sinal, "MIST\u{C9}RIOS DA FLORESTA", rgb(255, 225, 160))
-  Lg(V(34, 3, 0.4), 0, 0.2, 12.2, concreto, Enum.Material.Concrete).CanCollide = false
 
-  -- Besti\u{E1}rio
-  local txt = "BESTI\u{C1}RIO\n"
-  for _, id in ipairs({ "dragao", "unicornio", "fenix", "grifo", "lobo" }) do
-    local cr = CRIATURAS[id]
-    txt = txt .. cr.nome .. " (" .. cr.custo .. " frutas)\n"
-  end
-  local bp = placa(pastaLobby, V(c.X - 30, chaoRay(c.X - 30, c.Z - 20), c.Z - 20), txt, 16, 11, math.pi)
+  -- Três edifícios de serviço com fachadas distintas.
+  construirLoja(c.X - 48, c.Z - 43, "CENTRAL DE CLASSES", 34, 25, rgb(115, 195, 235))
+  construirLoja(c.X + 48, c.Z - 43, "SUPRIMENTOS", 32, 25, rgb(255, 190, 105))
+  construirLoja(c.X - 48, c.Z + 43, "BESTIÁRIO", 30, 24, rgb(160, 220, 150))
 
-  -- TRILHA ABERTA DA EXPEDIÇÃO: sem portal e sem barreira mágica.
-  -- Continuação natural do acampamento em direção à floresta.
-  local pz = c.Z + 68
-  for i = 0, 9 do
-    local z = c.Z + 54 + i * 7
-    local x = c.X + math.sin(i * 0.42) * 2.5
+  -- Letreiro principal e painel de orientação.
+  local titulo = novo(pastaLobby, V(42, 6, 1.2),
+    V(c.X, y0 + 19, c.Z - 77), madeiraEscura, Enum.Material.WoodPlanks)
+  textoNa(titulo, "MISTÉRIOS DA FLORESTA", rgb(255, 226, 175), Enum.Font.GothamBold)
+  local subtitulo = novo(pastaLobby, V(32, 2.4, 0.8),
+    V(c.X, y0 + 14.2, c.Z - 77), metal, Enum.Material.Metal)
+  textoNa(subtitulo, "ACAMPAMENTO DE EXPEDIÇÃO", rgb(160, 220, 235), Enum.Font.GothamBold)
+
+  -- Painel de expedição e área de prontidão. Mantém as referências usadas
+  -- pelo fluxo de partida existente no restante do script.
+  local py = chaoRay(c.X + 31, c.Z + 34)
+  local qx, qz = c.X + 31, c.Z + 34
+  for _, side in ipairs({ -1, 1 }) do
+    novo(pastaLobby, V(0.9, 12, 0.9), V(qx + side * 9, py + 6, qz),
+      madeiraEscura, Enum.Material.Wood)
+  end
+  local quadro = novo(pastaLobby, V(18, 8, 0.8), V(qx, py + 9, qz),
+    metal, Enum.Material.Metal)
+  quadroLabel = textoNa(quadro, "EXPEDIÇÃO\nProntos: 0\nAguardando jogadores...",
+    rgb(155, 225, 245), Enum.Font.GothamBold)
+
+  local padX, padZ = c.X + 31, c.Z + 16
+  local padY = chaoRay(padX, padZ)
+  padPronto = novo(pastaLobby, V(0.7, 16, 16), V(padX, padY + 0.5, padZ),
+    rgb(54, 63, 72), Enum.Material.Concrete, CYL, CFrame.Angles(0, 0, math.pi / 2))
+  local aro = novo(pastaLobby, V(0.35, 17.2, 17.2), V(padX, padY + 0.42, padZ),
+    azul, Enum.Material.Neon, CYL, CFrame.Angles(0, 0, math.pi / 2))
+  aro.CanCollide = false
+  local placaPronto = novo(pastaLobby, V(15, 3.2, 0.7),
+    V(padX, padY + 4.2, padZ + 10), madeiraEscura, Enum.Material.Wood)
+  textoNa(placaPronto, "ENTRAR NA EXPEDIÇÃO", rgb(170, 235, 255), Enum.Font.GothamBold)
+
+  -- Caminho de pedra aberto ligando a praça à mata, sem portal ou barreira.
+  for i = 0, 13 do
+    local z = c.Z + 66 + i * 6
+    local x = c.X + math.sin(i * 0.34) * 2.8
     local gy = chaoRay(x, z)
-    local pedraTrilha = novo(pastaLobby, V(7.5, 0.35, 5.8),
-      V(x, gy + 0.16, z), i % 2 == 0 and rgb(105, 101, 91) or rgb(88, 86, 80),
-      Enum.Material.Slate)
-    pedraTrilha.CFrame = pedraTrilha.CFrame * CFrame.Angles(0, math.rad((i % 3 - 1) * 7), 0)
+    local pedraTrilha = novo(pastaLobby, V(8, 0.35, 5.5), V(x, gy + 0.2, z),
+      i % 2 == 0 and rgb(112, 108, 98) or rgb(88, 91, 88), Enum.Material.Slate)
+    pedraTrilha.CFrame = pedraTrilha.CFrame * CFrame.Angles(0, math.rad((i % 3 - 1) * 6), 0)
   end
-  local gy = chaoRay(c.X, pz)
-  local placaTrilha = novo(pastaLobby, V(19, 4.2, 0.8),
-    V(c.X, gy + 5.8, pz + 8), rgb(54, 43, 32), Enum.Material.WoodPlanks)
-  textoNa(placaTrilha, "TRILHA DA EXPEDIÇÃO", rgb(238, 215, 170), Enum.Font.GothamBold)
-  for _, lado in ipairs({ -1, 1 }) do
-    local lx = c.X + lado * 12
-    local ly = chaoRay(lx, pz + 2)
-    novo(pastaLobby, V(0.8, 7, 0.8), V(lx, ly + 3.5, pz + 2), COR_MAD_ESC, Enum.Material.Wood)
-    local luzTrilha = novo(pastaLobby, V(1.1, 1.1, 1.1),
-      V(lx, ly + 6.8, pz + 2), rgb(255, 190, 115), Enum.Material.Neon, Enum.PartType.Ball)
-    luzTrilha.CanCollide = false
-    local pl = Instance.new("PointLight", luzTrilha)
-    pl.Color = rgb(255, 177, 105); pl.Range = 13; pl.Brightness = 0.65
-    registrarLuz(luzTrilha, pl)
+  placaLobby(c.X, c.Z + 145, 24, "TRILHA DA EXPEDIÇÃO", rgb(238, 215, 170))
+
+  -- Postes baixos e iluminação quente contornando a praça.
+  for _, pos in ipairs({
+    { -62, -48 }, { 62, -48 }, { -62, 48 }, { 62, 48 },
+    { -28, 58 }, { 28, 58 }, { -28, -58 }, { 28, -58 }
+  }) do
+    local x, z = c.X + pos[1], c.Z + pos[2]
+    local gy = chaoRay(x, z)
+    novo(pastaLobby, V(0.8, 5.5, 0.8), V(x, gy + 2.75, z),
+      madeiraEscura, Enum.Material.Wood)
+    local lamp = novo(pastaLobby, V(1.15, 1.15, 1.15), V(x, gy + 5.8, z),
+      dourado, Enum.Material.Neon, Enum.PartType.Ball)
+    luzDecorativa(lamp, dourado, 16, 0.8)
   end
 
-  -- pad "pronto" + quadro de status
-  local py = chaoRay(c.X, c.Z + 48)
-  padPronto = novo(pastaLobby, V(0.6, 16, 16), V(c.X, py + 0.3, c.Z + 48), rgb(60, 64, 72), Enum.Material.Concrete, CYL, CFrame.Angles(0, 0, math.pi / 2))
-  novo(pastaLobby, V(0.4, 17, 17), V(c.X, py + 0.2, c.Z + 48), rgb(90, 230, 255), Enum.Material.Neon, CYL, CFrame.Angles(0, 0, math.pi / 2)).CanCollide = false
-  local qx, qz = c.X + 26, c.Z + 46
-  local qy = chaoRay(qx, qz)
-  for _, s in ipairs({ -1, 1 }) do
-    novo(pastaLobby, V(0.9, 12, 0.9), V(qx + s * 8.6, qy + 6, qz), COR_MAD_ESC, Enum.Material.Wood)
-  end
-  local quadro = novo(pastaLobby, V(17, 8, 0.7), V(qx, qy + 9, qz), rgb(24, 26, 30), Enum.Material.SmoothPlastic)
-  quadroLabel = textoNa(quadro, "Aguardando jogadores...", rgb(150, 235, 255), Enum.Font.GothamBold)
-
-  -- cais no lago
+  -- Pequeno cais junto ao lago, preservando a área natural.
   local lx0 = lagoLobby.x - 44
   for i = 0, 12 do
     local px = lx0 + i * 2.4
-    local b = novo(pastaLobby, V(2.2, 0.5, 6), V(px, 1.6, lagoLobby.z), rgb(140, 100, 62), Enum.Material.WoodPlanks)
+    novo(pastaLobby, V(2.2, 0.5, 6), V(px, 1.6, lagoLobby.z),
+      madeira, Enum.Material.WoodPlanks)
     if i % 3 == 0 then
-      for _, s in ipairs({ -1, 1 }) do
-        vertical(pastaLobby, px, -6, lagoLobby.z + s * 2.8, 8.2, 0.8, COR_MAD_ESC)
+      for _, side in ipairs({ -1, 1 }) do
+        vertical(pastaLobby, px, -6, lagoLobby.z + side * 2.8, 8.2, 0.8, madeiraEscura)
       end
     end
   end
   lampiao(pastaLobby, lx0 + 12 * 2.4, lagoLobby.z + 3, 8)
 
-  -- barracas e mesas
-  local cores = { rgb(70, 95, 70), rgb(120, 85, 55), rgb(75, 80, 105), rgb(110, 70, 70), rgb(70, 100, 110) }
-  local posb = { { -46, -4 }, { -48, 16 }, { -40, 36 }, { 48, 0 }, { 46, 22 } }
-  for i, p in ipairs(posb) do
-    barraca(pastaLobby, c.X + p[1], c.Z + p[2], cores[i], (p[1] < 0 and 1 or -1) * math.rad(85))
-    lampiao(pastaLobby, c.X + p[1] + (p[1] < 0 and 9 or -9), c.Z + p[2] + 8, 8)
-  end
-  for _, p in ipairs({ { -22, -26 }, { 24, -28 }, { 30, 24 } }) do
-    local tx, tz = c.X + p[1], c.Z + p[2]
-    local ty = chaoRay(tx, tz)
-    novo(pastaLobby, V(8, 0.5, 3.4), V(tx, ty + 3, tz), COR_MAD, Enum.Material.WoodPlanks)
-    for _, s in ipairs({ -1, 1 }) do
-      novo(pastaLobby, V(8, 0.4, 1.2), V(tx, ty + 1.8, tz + s * 3), COR_MAD, Enum.Material.WoodPlanks)
-      novo(pastaLobby, V(0.6, 3, 3.2), V(tx + s * 3.4, ty + 1.5, tz), COR_MAD_ESC, Enum.Material.Wood)
-    end
-  end
-  for i = 1, 6 do
-    local a = i / 6 * math.pi * 2
-    lampiao(pastaLobby, c.X + math.cos(a) * 30, c.Z + math.sin(a) * 30, 10)
-  end
-
-  -- natureza ao redor
-  local n = 0
-  local tent = 0
-  while n < 85 and tent < 600 do
+  -- Vegetação concentrada nas bordas, deixando a praça e os acessos livres.
+  local n, tent = 0, 0
+  while n < 78 and tent < 650 do
     tent = tent + 1
-    local a, r = rng:NextNumber(0, 6.28), rng:NextNumber(70, 148)
+    local a, r = rng:NextNumber(0, 6.28), rng:NextNumber(78, 148)
     local x, z = c.X + math.cos(a) * r, c.Z + math.sin(a) * r
     local dl = math.sqrt((x - lagoLobby.x) ^ 2 + (z - lagoLobby.z) ^ 2)
     local h = terrenoY(x, z)
-    if dl > lagoLobby.r + 6 and h > NIVEL_AGUA + 1.5 and pendente(x, z) < 1.4
-      and not (math.abs(x - c.X) < 16 and z > c.Z + 40) then
-      local s = rng:NextNumber()
-      arvore(pastaLobby, x, z, s < 0.55 and "pinheiro" or (s < 0.8 and "carvalho" or "betula"), rng:NextNumber(0.9, 1.3))
+    local pertoPraca = math.abs(x - c.X) < 72 and math.abs(z - c.Z) < 70
+    if dl > lagoLobby.r + 7 and h > NIVEL_AGUA + 1.5 and pendente(x, z) < 1.4
+      and not pertoPraca then
+      local sorte = rng:NextNumber()
+      arvore(pastaLobby, x, z,
+        sorte < 0.55 and "pinheiro" or (sorte < 0.82 and "carvalho" or "betula"),
+        rng:NextNumber(0.9, 1.25))
       n = n + 1
     end
   end
-  for i = 1, 24 do
-    local a, r = rng:NextNumber(0, 6.28), rng:NextNumber(66, 140)
+  for i = 1, 28 do
+    local a, r = rng:NextNumber(0, 6.28), rng:NextNumber(68, 142)
     local x, z = c.X + math.cos(a) * r, c.Z + math.sin(a) * r
     if terrenoY(x, z) > NIVEL_AGUA + 1.5 then pedra(pastaLobby, x, z) end
   end
-  for i = 1, 30 do
-    local a, r = rng:NextNumber(0, 6.28), rng:NextNumber(40, 140)
+  for i = 1, 34 do
+    local a, r = rng:NextNumber(0, 6.28), rng:NextNumber(58, 140)
     local x, z = c.X + math.cos(a) * r, c.Z + math.sin(a) * r
     if terrenoY(x, z) > NIVEL_AGUA + 1.5 and pendente(x, z) < 1.2 then
       if i % 2 == 0 then arbusto(pastaLobby, x, z) else samambaia(pastaLobby, x, z) end
     end
   end
-  for i = 1, 45 do
-    local a, r = rng:NextNumber(0, 6.28), rng:NextNumber(34, 120)
+  for i = 1, 40 do
+    local a, r = rng:NextNumber(0, 6.28), rng:NextNumber(55, 132)
     local x, z = c.X + math.cos(a) * r, c.Z + math.sin(a) * r
     if terrenoY(x, z) > NIVEL_AGUA + 1.5 and pendente(x, z) < 0.5 then flor(pastaLobby, x, z) end
   end
 
+  -- Limites invisíveis do terreno do lobby.
   local b = LADO_LOBBY / 2 - 4
   for _, d in ipairs({ { 0, b }, { 0, -b }, { b, 0 }, { -b, 0 } }) do
-    local hz = d[1] == 0
-    local m = novo(pastaLobby, hz and V(LADO_LOBBY, 120, 2) or V(2, 120, LADO_LOBBY), c + V(d[1], 60, d[2]), rgb(0, 0, 0))
-    m.Transparency = 1
+    local horizontal = d[1] == 0
+    local parede = novo(pastaLobby,
+      horizontal and V(LADO_LOBBY, 120, 2) or V(2, 120, LADO_LOBBY),
+      c + V(d[1], 60, d[2]), rgb(0, 0, 0))
+    parede.Transparency = 1
   end
 end
-
 ---------------------------------------------------------------- FLORESTA DA PARTIDA
 local function montarFloresta()
   fogoCampo = fogueira(pastaFloresta, 0, 0, 1.2)
