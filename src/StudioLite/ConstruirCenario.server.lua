@@ -341,29 +341,57 @@ for i = 1, 36 do
     end
 end
 
--- Lago raso e seguro: substitui apenas a camada superior do solo.
--- O terreno solido original permanece por baixo, evitando qualquer queda no vazio.
--- A agua fica com profundidade visual moderada e um fundo de rocha/terra.
-Terrain:FillBlock(CFrame.new(lakeX, -1.2, lakeZ), Vector3.new(88, 3.2, 76), Enum.Material.Air)
-Terrain:FillBlock(CFrame.new(lakeX, -2.2, lakeZ), Vector3.new(82, 2.0, 70), Enum.Material.Ground)
-Terrain:FillBlock(CFrame.new(lakeX, -0.45, lakeZ), Vector3.new(78, 1.5, 66), Enum.Material.Water)
--- Faixas laterais de agua formam um contorno oval, sem escavar o fundo.
-for offset = -30, 30, 5 do
-    local factor = math.sqrt(math.max(0, 1 - (offset / 35) ^ 2))
-    local width = math.max(6, 78 * factor)
+-- Lago oval visivel e seguro.
+-- O terreno geral termina em Y=2. O codigo anterior colocava a agua
+-- abaixo dessa superficie, por isso ela ficava escondida sob a grama.
+-- Agora abrimos apenas a camada superior e mantemos fundo solido.
+local lakeBottomY = -1.4
+local lakeSurfaceY = 2.0
+local lakeHalfWidth = 54
+local lakeHalfLength = 46
+
+-- Fundo continuo de terra/rocha sob toda a area do lago.
+Terrain:FillBlock(
+    CFrame.new(lakeX, lakeBottomY - 1.0, lakeZ),
+    Vector3.new(104, 2.0, 88),
+    Enum.Material.Ground
+)
+
+-- Faixas sobrepostas formam uma elipse. Cada faixa remove a grama
+-- da superficie, coloca fundo solido e preenche agua ate a superficie.
+for offset = -44, 44, 4 do
+    local ratio = offset / lakeHalfLength
+    local factor = math.sqrt(math.max(0, 1 - ratio * ratio))
+    local width = math.max(4, lakeHalfWidth * 2 * factor)
+    local sliceLength = 5
+
     Terrain:FillBlock(
-        CFrame.new(lakeX, -0.45, lakeZ + offset),
-        Vector3.new(width, 1.5, 6),
+        CFrame.new(lakeX, 1.0, lakeZ + offset),
+        Vector3.new(width, 2.2, sliceLength),
+        Enum.Material.Air
+    )
+    Terrain:FillBlock(
+        CFrame.new(lakeX, -0.65, lakeZ + offset),
+        Vector3.new(width, 1.1, sliceLength),
+        Enum.Material.Ground
+    )
+    Terrain:FillBlock(
+        CFrame.new(lakeX, 1.05, lakeZ + offset),
+        Vector3.new(width, 1.9, sliceLength),
         Enum.Material.Water
     )
 end
--- Margens rochosas baixas, mantendo a passagem livre ao redor da agua.
-for i = 1, 20 do
-    local a = math.rad(i * 18)
-    local x = lakeX + math.cos(a) * 49
-    local z = lakeZ + math.sin(a) * 43
-    ball(root, "Pedra da margem do lago", Vector3.new(4 + (i % 3), 2.2, 3 + (i % 2)),
-        Vector3.new(x, 1.1, z), Color3.fromRGB(91, 94, 85), Enum.Material.Rock)
+
+-- Pequena faixa de areia e pedras para a margem ficar legivel.
+for i = 1, 28 do
+    local a = math.rad(i * (360 / 28))
+    local x = lakeX + math.cos(a) * 57
+    local z = lakeZ + math.sin(a) * 49
+    Terrain:FillBall(Vector3.new(x, 1.35, z), 5, Enum.Material.Sand)
+    if i % 2 == 0 then
+        ball(root, "Pedra da margem do lago", Vector3.new(4 + (i % 3), 2.2, 3 + (i % 2)),
+            Vector3.new(x, 2.0, z), Color3.fromRGB(91, 94, 85), Enum.Material.Rock)
+    end
 end
 
 -- Cadeia de montanhas esculpida em terreno, com cristas e encostas.
